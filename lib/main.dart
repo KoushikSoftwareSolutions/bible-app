@@ -9,6 +9,7 @@ import 'screens/books/book_screen.dart';
 import 'screens/chapters/chapters_screen.dart';
 import 'screens/verses/verses_screen.dart';
 import 'screens/auth/auth_screen.dart';
+import 'screens/auth/phone_login_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'bindings/global_bindings.dart';
 import 'bindings/books_binding.dart';
@@ -118,6 +119,7 @@ class MyApp extends StatelessWidget {
               page: () => const VersesScreen(),
               binding: VersesBinding()),
           GetPage(name: '/auth', page: () => const AuthScreen()),
+          GetPage(name: '/login/phone', page: () => const PhoneLoginScreen()),
           GetPage(name: '/settings', page: () => const SettingsScreen()),
           // settings route removed
         ],

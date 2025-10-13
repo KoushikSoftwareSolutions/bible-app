@@ -24,12 +24,10 @@ class VersesController extends GetxController {
     _storage = GetStorage();
     chapterId = Get.parameters['chapterId'] ?? Get.arguments as String?;
     if (chapterId != null) {
-      debugPrint('storageHelper.isAvailable: ${StorageHelper.isAvailable}');
 
       // load cached verses if present
       if (StorageHelper.isAvailable) {
         final cached = _storage.read('chapter_$chapterId');
-        debugPrint('Cached verses for chapter $chapterId: $cached');
         if (cached is List) {
           try {
             final plain = List<dynamic>.from(cached);

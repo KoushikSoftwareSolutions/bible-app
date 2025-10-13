@@ -41,6 +41,13 @@ class ChaptersScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Chapters'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings),
+            onPressed: () => Get.toNamed('/settings'),
+          ),
+        ],
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
         bottom: PreferredSize(
@@ -120,16 +127,16 @@ class ChaptersScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             boxShadow: [
                               BoxShadow(
-                                  color: shadowDark,
-                                  offset: const Offset(2, 2),
-                                  blurRadius: 8,
-                                  spreadRadius: 0,
+                                color: shadowDark,
+                                offset: const Offset(2, 2),
+                                blurRadius: 8,
+                                spreadRadius: 0,
                               ),
                               BoxShadow(
-                                  color: shadowLight,
-                                  offset: const Offset(-2, -2),
-                                  blurRadius: 8,
-                                  spreadRadius: 0,
+                                color: shadowLight,
+                                offset: const Offset(-2, -2),
+                                blurRadius: 8,
+                                spreadRadius: 0,
                               ),
                             ],
                             color: Theme.of(context)

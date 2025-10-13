@@ -32,6 +32,13 @@ class VersesScreen extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings),
+            onPressed: () => Get.toNamed('/settings'),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
@@ -175,7 +182,7 @@ class VersesScreen extends StatelessWidget {
 
                   if (ref == 'is') {
                     return Container(
-                      decoration: neumoCard(context),
+                      // decoration: neumoCard(context),
                       padding: EdgeInsets.symmetric(
                           vertical: vPad, horizontal: hPad),
                       child: Column(
@@ -188,9 +195,14 @@ class VersesScreen extends StatelessWidget {
                                 .titleMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w600,
+                                  fontSize: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge
+                                          ?.fontSize ??
+                                      20,
                                 ),
                           ),
-                          const SizedBox(height: 8),
+                          // const SizedBox(height: 8),
                           // Text(
                           //   text,
                           //   style: Theme.of(context).textTheme.bodyLarge,
@@ -326,8 +338,7 @@ Widget _buildTappableParagraph(BuildContext context, String text,
           style: (sp.style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
             decoration: TextDecoration.underline,
             decorationColor: Theme.of(context).colorScheme.primary,
-            color: Colors.white,
-            backgroundColor: Colors.teal,
+            color: Theme.of(context).colorScheme.primary,
           ),
         );
       }
