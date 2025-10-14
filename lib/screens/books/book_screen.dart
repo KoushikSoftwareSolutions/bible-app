@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'books_controller.dart';
 import '../../services/bible_service.dart';
-import '../../controllers/theme_controller.dart';
+// import '../../controllers/theme_controller.dart';
+import '../../theme/theme_controller.dart';
 import 'package:get_storage/get_storage.dart';
 
 class BookScreen extends StatelessWidget {
@@ -83,7 +84,7 @@ class BookScreen extends StatelessWidget {
                 filled: true,
                 fillColor: Theme.of(context)
                     .colorScheme
-                    .surfaceVariant
+                    .surfaceContainerHighest
                     .withOpacity(0.5),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),

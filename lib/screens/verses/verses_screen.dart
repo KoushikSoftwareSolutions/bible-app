@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'verses_controller.dart';
 import '../../utils/meanings_service.dart';
-import '../../controllers/theme_controller.dart';
+import '../../theme/theme_controller.dart';
 import 'package:flutter/gestures.dart';
 import '../meanings/meaning_edit_screen.dart';
 
@@ -51,7 +51,8 @@ class VersesScreen extends StatelessWidget {
                 filled: true,
                 fillColor: Theme.of(context)
                     .colorScheme
-                    .surfaceVariant
+                    .surfaceContainerHighest
+                    // ignore: deprecated_member_use
                     .withOpacity(0.5),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -338,7 +339,9 @@ Widget _buildTappableParagraph(BuildContext context, String text,
           style: (sp.style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
             decoration: TextDecoration.underline,
             decorationColor: Theme.of(context).colorScheme.primary,
-            color: Theme.of(context).colorScheme.primary,
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+            backgroundColor: Colors.yellow,
           ),
         );
       }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'chapters_controller.dart';
-import '../../controllers/theme_controller.dart';
+
 import '../../services/bible_service.dart';
+import '../../theme/theme_controller.dart';
 
 class ChaptersScreen extends StatelessWidget {
   const ChaptersScreen({super.key});
@@ -107,10 +108,11 @@ class ChaptersScreen extends StatelessWidget {
               return Card(
                 surfaceTintColor: Theme.of(context).colorScheme.surface,
                 color: Theme.of(context).colorScheme.surface,
-                // elevation: 1.5,
+                elevation: 20.0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
+                shadowColor: Colors.black.withOpacity(0.1),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => Get.toNamed('/verses/$id'),
@@ -145,7 +147,7 @@ class ChaptersScreen extends StatelessWidget {
                                 .withOpacity(0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(Icons.menu_book,
+                          child: Icon(Icons.format_list_numbered,
                               color: Theme.of(context).colorScheme.primary),
                         ),
                         const SizedBox(width: 12),
@@ -161,7 +163,7 @@ class ChaptersScreen extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.format_list_numbered,
+                                    Icons.menu_book_rounded,
                                     size: 14 * scale,
                                     color: Theme.of(context)
                                         .colorScheme

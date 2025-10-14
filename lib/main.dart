@@ -3,7 +3,8 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'utils/storage_helper.dart';
 // settings_service removed from global registration; per-user request we'll expose simple FAB controls instead
-import 'controllers/theme_controller.dart';
+// import 'controllers/theme_controller.dart';
+import 'theme/theme_controller.dart';
 
 import 'screens/books/book_screen.dart';
 import 'screens/chapters/chapters_screen.dart';
@@ -36,71 +37,73 @@ void main() async {
     Get.put(ThemeController());
   }
 
-  runApp(const MyApp());
+  runApp(MyApp(themeController: ThemeController()));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final ThemeController themeController;
+
+  const MyApp({super.key, required this.themeController});
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     // Ensure ThemeController is available (defensive: register if missing)
-    final themeCtrl = Get.isRegistered<ThemeController>()
-        ? Get.find<ThemeController>()
-        : Get.put(ThemeController());
-    // Define base themes and high-contrast variants
-    final baseLight = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      useMaterial3: true,
-    );
-    final baseDark = ThemeData.dark();
+    // final themeCtrl = Get.isRegistered<ThemeController>()
+    //     ? Get.find<ThemeController>()
+    //     : Get.put(ThemeController());
+    // // Define base themes and high-contrast variants
+    // final baseLight = ThemeData(
+    //   colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+    //   useMaterial3: true,
+    // );
+    // final baseDark = ThemeData.dark();
 
-    final highContrastLight = baseLight.copyWith(
-      colorScheme: baseLight.colorScheme.copyWith(
-        primary: Colors.black,
-        onPrimary: Colors.white,
-        surface: Colors.white,
-        onSurface: Colors.black,
-      ),
-      textTheme: baseLight.textTheme
-          .apply(bodyColor: Colors.black, displayColor: Colors.black)
-          .copyWith(),
-    );
+    // final highContrastLight = baseLight.copyWith(
+    //   colorScheme: baseLight.colorScheme.copyWith(
+    //     primary: Colors.black,
+    //     onPrimary: Colors.white,
+    //     surface: Colors.white,
+    //     onSurface: Colors.black,
+    //   ),
+    //   textTheme: baseLight.textTheme
+    //       .apply(bodyColor: Colors.black, displayColor: Colors.black)
+    //       .copyWith(),
+    // );
 
-    final highContrastDark = baseDark.copyWith(
-      colorScheme: baseDark.colorScheme.copyWith(
-        primary: Colors.white,
-        onPrimary: Colors.black,
-        surface: Colors.black,
-        onSurface: Colors.white,
-      ),
-      textTheme: baseDark.textTheme
-          .apply(bodyColor: Colors.white, displayColor: Colors.white)
-          .copyWith(),
-    );
+    // final highContrastDark = baseDark.copyWith(
+    //   colorScheme: baseDark.colorScheme.copyWith(
+    //     primary: Colors.white,
+    //     onPrimary: Colors.black,
+    //     surface: Colors.black,
+    //     onSurface: Colors.white,
+    //   ),
+    //   textTheme: baseDark.textTheme
+    //       .apply(bodyColor: Colors.white, displayColor: Colors.white)
+    //       .copyWith(),
+    // );
 
     return Obx(() {
-      final useHigh = themeCtrl.highContrast.value;
-      final lightTheme = useHigh ? highContrastLight : baseLight;
-      final darkTheme = useHigh ? highContrastDark : baseDark;
+      // final useHigh = themeCtrl.highContrast.value;
+      // final lightTheme = useHigh ? highContrastLight : baseLight;
+      // final darkTheme = useHigh ? highContrastDark : baseDark;
 
       return GetMaterialApp(
         title: 'Telugu Bible App',
         debugShowCheckedModeBanner: false,
         initialBinding: GlobalBindings(),
-        theme: lightTheme,
-        darkTheme: darkTheme,
-        themeMode: themeCtrl.themeMode.value,
+        theme: themeController.lightTheme,
+        darkTheme: themeController.darkTheme,
+        themeMode: themeController.theme,
         // Rebuild when textScale changes
-        builder: (context, child) {
-          final scale = themeCtrl.textScale.value;
-          // ignore: deprecated_member_use
-          final media = MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(scale));
-          final content = child ?? const SizedBox();
-          return MediaQuery(data: media, child: content);
-        },
+        // builder: (context, child) {
+        //   final scale = themeCtrl.textScale.value;
+        //   // ignore: deprecated_member_use
+        //   final media = MediaQuery.of(context)
+        //       .copyWith(textScaler: TextScaler.linear(scale));
+        //   final content = child ?? const SizedBox();
+        //   return MediaQuery(data: media, child: content);
+        // },
         initialRoute: '/',
         getPages: [
           GetPage(name: '/', page: () => const AuthScreen()),

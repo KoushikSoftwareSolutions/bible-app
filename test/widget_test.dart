@@ -7,13 +7,17 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 import 'package:telugu_bible_app/main.dart';
+import 'package:telugu_bible_app/theme/theme_controller.dart';
 
 void main() {
+
+  final ThemeController themeController = Get.put(ThemeController());
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(themeController: themeController,));
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
