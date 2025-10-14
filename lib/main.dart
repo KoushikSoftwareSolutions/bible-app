@@ -16,11 +16,17 @@ import 'bindings/global_bindings.dart';
 import 'bindings/books_binding.dart';
 import 'bindings/chapters_binding.dart';
 import 'bindings/verses_binding.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 // Settings screen removed; navigation to settings replaced by global FABs
 
 void main() async {
   // Ensure bindings are initialized before calling any platform channels
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   try {
     await GetStorage.init();
     StorageHelper.isAvailable = true;
