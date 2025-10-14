@@ -1,25 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import '../books/book_screen.dart';
-import 'admin_screen.dart';
+import 'auth_controller.dart';
 
 class AuthScreen extends StatelessWidget {
   const AuthScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final storage = GetStorage();
+    final controller = Get.find<AuthController>();
 
-    // If already logged in, skip auth screen entirely
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final logged = storage.read('is_logged_in') == true;
-      if (logged) {
-        Get.offAll(() => const BookScreen());
-      }
-    });
-
-    // Controllers not needed after role split; keep minimal state here
+    // If already logged in, skip auth screen
+    if (controller.isLoggedIn.value == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.offAllNamed('/books');
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -60,7 +55,7 @@ class AuthScreen extends StatelessWidget {
                 title: const Text('Normal user'),
                 subtitle: const Text('Login once with your phone number'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Get.toNamed('/login/phone'),
+                onTap: () => Get.toNamed('/login/user'),
               ),
               const SizedBox(height: 8),
               ListTile(
@@ -73,7 +68,7 @@ class AuthScreen extends StatelessWidget {
                 title: const Text('Admin'),
                 subtitle: const Text('Email and password'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Get.to(() => const AdminScreen()),
+                onTap: () => Get.toNamed('/login/admin'),
               ),
             ],
           ),

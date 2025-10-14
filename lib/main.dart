@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:telugu_bible_app/screens/auth/phone_login_screen.dart';
 import 'utils/storage_helper.dart';
 // settings_service removed from global registration; per-user request we'll expose simple FAB controls instead
 // import 'controllers/theme_controller.dart';
@@ -10,12 +11,13 @@ import 'screens/books/book_screen.dart';
 import 'screens/chapters/chapters_screen.dart';
 import 'screens/verses/verses_screen.dart';
 import 'screens/auth/auth_screen.dart';
-import 'screens/auth/phone_login_screen.dart';
+import 'screens/auth/admin_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'bindings/global_bindings.dart';
 import 'bindings/books_binding.dart';
 import 'bindings/chapters_binding.dart';
 import 'bindings/verses_binding.dart';
+import 'bindings/auth_binding.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
@@ -110,27 +112,44 @@ class MyApp extends StatelessWidget {
         //   final content = child ?? const SizedBox();
         //   return MediaQuery(data: media, child: content);
         // },
-        initialRoute: '/',
+        initialRoute: '/auth',
         getPages: [
-          GetPage(name: '/', page: () => const AuthScreen()),
           GetPage(
-              name: '/books',
-              page: () => const BookScreen(),
-              binding: BooksBinding()),
+            name: '/auth',
+            page: () => const AuthScreen(),
+            binding: AuthBinding(),
+          ),
+          GetPage(
+            name: '/login/admin',
+            page: () => const AdminScreen(),
+            binding: AuthBinding(),
+          ),
+          GetPage(
+            name: '/login/user',
+            page: () => const PhoneLoginScreen(),
+            binding: AuthBinding(),
+          ),
+          GetPage(
+            name: '/books',
+            page: () => const BookScreen(),
+            binding: BooksBinding(),
+          ),
           // Chapters route expects a bookId parameter: /chapters/:bookId
           GetPage(
-              name: '/chapters/:bookId',
-              page: () => const ChaptersScreen(),
-              binding: ChaptersBinding()),
+            name: '/chapters/:bookId',
+            page: () => const ChaptersScreen(),
+            binding: ChaptersBinding(),
+          ),
           // Verses route expects a chapterId parameter: /verses/:chapterId
           GetPage(
-              name: '/verses/:chapterId',
-              page: () => const VersesScreen(),
-              binding: VersesBinding()),
-          GetPage(name: '/auth', page: () => const AuthScreen()),
-          GetPage(name: '/login/phone', page: () => const PhoneLoginScreen()),
-          GetPage(name: '/settings', page: () => const SettingsScreen()),
-          // settings route removed
+            name: '/verses/:chapterId',
+            page: () => const VersesScreen(),
+            binding: VersesBinding(),
+          ),
+          GetPage(
+            name: '/settings',
+            page: () => const SettingsScreen(),
+          ),
         ],
       );
     });

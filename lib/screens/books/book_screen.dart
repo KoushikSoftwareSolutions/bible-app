@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:telugu_bible_app/screens/auth/auth_controller.dart';
 import 'books_controller.dart';
 import '../../services/bible_service.dart';
 // import '../../controllers/theme_controller.dart';
@@ -11,6 +12,8 @@ class BookScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final authController =
+        Get.isRegistered<AuthController>() ? Get.find<AuthController>() : null;
     final BooksController controller = Get.isRegistered<BooksController>()
         ? Get.find<BooksController>()
         : Get.put(BooksController());
@@ -56,14 +59,17 @@ class BookScreen extends StatelessWidget {
                 : GetStorage();
             final isAdmin = box.read('is_admin') == true;
             final isLogged = box.read('is_logged_in') == true;
-            if (isLogged && !isAdmin) {
+            if (isLogged && isAdmin) {
               return IconButton(
-                tooltip: 'Dev logout',
+                tooltip: 'Logout',
                 icon: const Icon(Icons.logout),
                 onPressed: () {
-                  box.remove('user_phone');
+                  // box.remove('user_phone');
                   box.write('is_logged_in', false);
-                  Get.offAllNamed('/auth');
+                  box.write('is_admin', false);
+                  authController?.signOut();
+                  Get.snackbar('Logged out', 'You have been logged out',
+                      snackPosition: SnackPosition.BOTTOM);
                 },
               );
             }
