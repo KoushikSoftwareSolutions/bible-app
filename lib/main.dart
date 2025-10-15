@@ -13,6 +13,8 @@ import 'screens/verses/verses_screen.dart';
 import 'screens/auth/auth_screen.dart';
 import 'screens/auth/admin_screen.dart';
 import 'screens/settings/settings_screen.dart';
+import 'screens/meanings/meaning_view_screen.dart';
+import 'screens/meanings/meaning_edit_screen.dart';
 import 'bindings/global_bindings.dart';
 import 'bindings/books_binding.dart';
 import 'bindings/chapters_binding.dart';
@@ -149,6 +151,16 @@ class MyApp extends StatelessWidget {
           GetPage(
             name: '/settings',
             page: () => const SettingsScreen(),
+          ),
+          GetPage(
+            name: '/meanings/view',
+            page: () => MeaningViewScreen(word: Get.arguments['word']),
+            binding: AuthBinding(),
+          ),
+          GetPage(
+            name: '/meanings/edit',
+            page: () => MeaningEditScreen(word: Get.arguments['word']),
+            binding: AuthBinding(),
           ),
         ],
       );

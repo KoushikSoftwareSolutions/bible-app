@@ -62,7 +62,7 @@ class AdminScreen extends StatelessWidget {
               decoration: deco('Password'),
             ),
             const SizedBox(height: 12),
-            Obx(() => controller.isLoading.value ? CircularProgressIndicator() : FilledButton.icon(
+            Obx(() => controller.isLoading.value ? const Center(child: CircularProgressIndicator()) : FilledButton.icon(
                   icon: const Icon(Icons.admin_panel_settings),
                   label: const Text('Login'),
                   onPressed: () async {
@@ -70,14 +70,8 @@ class AdminScreen extends StatelessWidget {
                         passCtrl.text.trim().isNotEmpty) {
                       await controller.handleAdminSignIn(
                           emailCtrl.text.trim(), passCtrl.text.trim());
-                      if (controller.isLoggedIn.value == true && controller.isAdmin) {
-                        box.write('is_admin', true);
-                        box.write('is_logged_in', true);
-                        Get.snackbar('Success', 'Logged in as admin',
-                            snackPosition: SnackPosition.BOTTOM);
-                      }
                     } else {
-                      Get.snackbar('Denied', 'Invalid admin credentials',
+                      Get.snackbar('Invalid Input', 'Please enter both email and password',
                           snackPosition: SnackPosition.BOTTOM);
                     }
                   },

@@ -68,13 +68,7 @@ class PhoneLoginScreen extends StatelessWidget {
                             snackPosition: SnackPosition.BOTTOM);
                         return;
                       }
-                      try {
-                        await controller.handleUserSignIn(phone);
-                        storage.write('user_phone', phone);
-                        storage.write('is_logged_in', true);
-                      } catch (e) {
-                        Get.snackbar("Error", controller.error.toString());
-                      }
+                      await controller.handleUserSignIn(phone);
                     },
                   )),
           ],

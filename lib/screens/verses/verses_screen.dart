@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'verses_controller.dart';
-import '../../utils/meanings_service.dart';
+import '../../services/word_meanings_service.dart';
+import '../../services/auth_service.dart';
 import '../../theme/theme_controller.dart';
 import 'package:flutter/gestures.dart';
-import '../meanings/meaning_edit_screen.dart';
 
 class VersesScreen extends StatelessWidget {
   const VersesScreen({super.key});
@@ -15,12 +15,11 @@ class VersesScreen extends StatelessWidget {
         ? Get.find<VersesController>()
         : Get.put(VersesController());
 
-    // ensure MeaningsService is available and initialize its storage in background
-    final MeaningsService meanings = Get.isRegistered<MeaningsService>()
-        ? Get.find<MeaningsService>()
-        : Get.put<MeaningsService>(MeaningsService());
-    // initialize async load without blocking build
-    meanings.init();
+    // ensure WordMeaningsService is available
+    final WordMeaningsService wordMeanings = Get.find<WordMeaningsService>();
+    
+    // ensure AuthService is available
+    final AuthService authService = Get.find<AuthService>();
     final ThemeController themeCtrl = Get.isRegistered<ThemeController>()
         ? Get.find<ThemeController>()
         : Get.put(ThemeController());
@@ -220,7 +219,7 @@ class VersesScreen extends StatelessWidget {
                         EdgeInsets.symmetric(vertical: vPad, horizontal: hPad),
                     margin: EdgeInsets.only(bottom: accessible ? 18.0 : 12.0),
                     child: _buildTappableParagraph(
-                        context, text, controller, meanings,
+                        context, text, controller, wordMeanings, authService,
                         style: accessible
                             ? Theme.of(context)
                                 .textTheme
@@ -261,9 +260,10 @@ class VersesScreen extends StatelessWidget {
                       Expanded(
                         child: _buildTappableParagraph(
                           context,
-                          text.substring(2),
+                          text.substring(3),
                           controller,
-                          meanings,
+                          wordMeanings,
+                          authService,
                           style: accessible
                               ? Theme.of(context)
                                   .textTheme
@@ -289,10 +289,8 @@ class VersesScreen extends StatelessWidget {
 }
 
 Widget _buildTappableParagraph(BuildContext context, String text,
-    VersesController controller, MeaningsService meanings,
+    VersesController controller, WordMeaningsService wordMeanings, AuthService authService,
     {TextStyle? style, bool collapseNewlines = false}) {
-  final verseId = controller.chapterId ?? 'unknown_chapter';
-
   // Optionally collapse newlines for normal verse layout
   final prepared =
       collapseNewlines ? text.replaceAll(RegExp(r'\s+'), ' ') : text;
@@ -300,57 +298,80 @@ Widget _buildTappableParagraph(BuildContext context, String text,
   final tokens =
       RegExp(r'\S+|\s+').allMatches(prepared).map((m) => m.group(0)!).toList();
 
-  final List<TextSpan> tSpans = [];
-  for (final token in tokens) {
-    // if token is whitespace, render plainly
-    if (token.trim().isEmpty) {
-      tSpans.add(TextSpan(text: token));
-      continue;
-    }
+  // Extract words for batch checking
+  final words = tokens.where((token) => token.trim().isNotEmpty).toList();
+  
+  // Preload meanings for all words in this paragraph
+  wordMeanings.preloadMeanings(words);
 
-    final normalizedWord = token;
-    // Build recognizer that navigates to the edit page for this word
-    final recognizer = TapGestureRecognizer()
-      ..onTap = () async {
-        await Get.to<bool?>(
-            () => MeaningEditScreen(verseId: verseId, word: normalizedWord));
-        // If editing saved something, MeaningsService will increment version and UI will update via Obx
-      };
+  // Wrap in Obx so that when wordMeanings.version changes the spans rebuild
+  return Obx(() {
+    // read reactive version so Obx rebuilds when meanings change
+    wordMeanings.version.value;
+    
+    final List<TextSpan> tSpans = [];
+    
+    for (final token in tokens) {
+      // if token is whitespace, render plainly
+      if (token.trim().isEmpty) {
+        tSpans.add(TextSpan(text: token));
+        continue;
+      }
 
-    // Use Obx to reactively style words that already have meanings
-    tSpans.add(TextSpan(
+      final word = token.trim();
+      final hasMeaning = wordMeanings.hasMeaningInCache(word);
+      final isAdmin = authService.isAdmin.value;
+      
+      // Make words tappable based on user role and meaning availability
+      TapGestureRecognizer? recognizer;
+      if (isAdmin || hasMeaning) {
+        recognizer = TapGestureRecognizer()
+          ..onTap = () async {
+            if (isAdmin) {
+              // Admin users can tap any word to edit/add meaning
+              await Get.toNamed('/meanings/edit', arguments: {'word': word});
+            } else {
+              // Normal users can only tap words with meanings to view
+              await Get.toNamed('/meanings/view', arguments: {'word': word});
+            }
+          };
+      }
+
+      // Style words based on whether they have meanings and user role
+      TextStyle wordStyle;
+      if (hasMeaning) {
+        // Highlight words that have meanings (for all users)
+        wordStyle = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
+          decoration: TextDecoration.underline,
+          decorationColor: Theme.of(context).colorScheme.primary,
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w600,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+        ) ?? const TextStyle();
+      } else if (isAdmin) {
+        // For admin users, show subtle indication that words are tappable
+        wordStyle = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
+          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+          fontWeight: FontWeight.w500,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
+        ) ?? const TextStyle();
+      } else {
+        // Regular style for words without meanings (normal users)
+        wordStyle = style ?? Theme.of(context).textTheme.bodyLarge ?? const TextStyle();
+      }
+
+      tSpans.add(TextSpan(
         text: token,
         recognizer: recognizer,
-        style: style ?? Theme.of(context).textTheme.bodyLarge));
-  }
-
-  // Wrap in Obx so that when meanings.version changes the spans rebuild (to show highlights)
-  return Obx(() {
-    // read reactive to trigger rebuild
-    // read reactive version so Obx rebuilds when meanings change
-    meanings.version.value;
-    final highlightedSpans = tSpans.map((sp) {
-      if ((sp.text ?? '').trim().isEmpty) return sp;
-      final has = meanings.getEntry(verseId, sp.text ?? '') != null;
-      if (has) {
-        return TextSpan(
-          text: sp.text,
-          recognizer: sp.recognizer,
-          style: (sp.style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
-            decoration: TextDecoration.underline,
-            decorationColor: Theme.of(context).colorScheme.primary,
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-            backgroundColor: Colors.yellow,
-          ),
-        );
-      }
-      return sp;
-    }).toList();
+        style: wordStyle,
+      ));
+    }
 
     return RichText(
-        text: TextSpan(
-            children: highlightedSpans,
-            style: style ?? Theme.of(context).textTheme.bodyLarge));
+      text: TextSpan(
+        children: tSpans,
+        style: style ?? Theme.of(context).textTheme.bodyLarge,
+      ),
+    );
   });
 }

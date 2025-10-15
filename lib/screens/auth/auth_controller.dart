@@ -3,10 +3,15 @@ import 'package:get/get.dart';
 import '../../services/auth_service.dart';
 
 class AuthController extends GetxController {
-  final AuthService _authService = Get.find<AuthService>();
-
+  late final AuthService _authService;
   final isLoading = false.obs;
   final error = RxnString();
+
+  @override
+  void onInit() {
+    super.onInit();
+    _authService = Get.find<AuthService>();
+  }
 
   // Check if user is already logged in
   RxBool get isLoggedIn => _authService.isLoggedIn;
@@ -18,15 +23,39 @@ class AuthController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
-      final success = await _authService.signInAdmin(email, password);
-      if (success) {
+      // Wait for AuthService to be initialized
+      await _authService.waitForInitialization();
 
+      // Validate inputs
+      if (email.trim().isEmpty) {
+        throw 'Please enter your email address';
+      }
+      if (password.trim().isEmpty) {
+        throw 'Please enter your password';
+      }
+
+      final success = await _authService.signInAdmin(email.trim(), password);
+      if (success) {
+        Get.snackbar(
+          'Success',
+          'Welcome back, Admin!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Get.theme.colorScheme.primary,
+          colorText: Get.theme.colorScheme.onPrimary,
+        );
         Get.offAllNamed('/books');
       } else {
-        error.value = 'Not authorized as admin';
+        throw 'Authentication failed. Please try again.';
       }
     } catch (e) {
       error.value = e.toString();
+      Get.snackbar(
+        'Login Failed',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Get.theme.colorScheme.error,
+        colorText: Get.theme.colorScheme.onError,
+      );
     } finally {
       isLoading.value = false;
     }
@@ -38,10 +67,32 @@ class AuthController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
-      await _authService.signInUser(phoneNumber);
+      // Wait for AuthService to be initialized
+      await _authService.waitForInitialization();
+
+      // Validate phone number
+      if (phoneNumber.trim().isEmpty) {
+        throw 'Please enter your phone number';
+      }
+
+      await _authService.signInUser(phoneNumber.trim());
+      Get.snackbar(
+        'Welcome!',
+        'You have successfully logged in',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Get.theme.colorScheme.primary,
+        colorText: Get.theme.colorScheme.onPrimary,
+      );
       Get.offAllNamed('/books');
     } catch (e) {
       error.value = e.toString();
+      Get.snackbar(
+        'Login Failed',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Get.theme.colorScheme.error,
+        colorText: Get.theme.colorScheme.onError,
+      );
     } finally {
       isLoading.value = false;
     }
@@ -53,17 +104,42 @@ class AuthController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
+      // Wait for AuthService to be initialized
+      await _authService.waitForInitialization();
+
       if (isAdmin) {
         await _authService.signOutAdmin();
         debugPrint('Admin signed out');
+        Get.snackbar(
+          'Signed Out',
+          'You have been signed out successfully',
+          snackPosition: SnackPosition.BOTTOM,
+        );
       } else {
         await _authService.signOutUser();
+        Get.snackbar(
+          'Signed Out',
+          'You have been signed out successfully',
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
       Get.offAllNamed('/auth');
     } catch (e) {
       error.value = e.toString();
+      Get.snackbar(
+        'Sign Out Failed',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Get.theme.colorScheme.error,
+        colorText: Get.theme.colorScheme.onError,
+      );
     } finally {
       isLoading.value = false;
     }
+  }
+
+  // Clear error
+  void clearError() {
+    error.value = null;
   }
 }
