@@ -17,7 +17,7 @@ class VersesScreen extends StatelessWidget {
 
     // ensure WordMeaningsService is available
     final WordMeaningsService wordMeanings = Get.find<WordMeaningsService>();
-    
+
     // ensure AuthService is available
     final AuthService authService = Get.find<AuthService>();
     final ThemeController themeCtrl = Get.isRegistered<ThemeController>()
@@ -31,13 +31,8 @@ class VersesScreen extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
         centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
-        ],
+        // Settings removed temporarily
+        actions: [],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
@@ -288,9 +283,14 @@ class VersesScreen extends StatelessWidget {
   }
 }
 
-Widget _buildTappableParagraph(BuildContext context, String text,
-    VersesController controller, WordMeaningsService wordMeanings, AuthService authService,
-    {TextStyle? style, bool collapseNewlines = false}) {
+Widget _buildTappableParagraph(
+    BuildContext context,
+    String text,
+    VersesController controller,
+    WordMeaningsService wordMeanings,
+    AuthService authService,
+    {TextStyle? style,
+    bool collapseNewlines = false}) {
   // Optionally collapse newlines for normal verse layout
   final prepared =
       collapseNewlines ? text.replaceAll(RegExp(r'\s+'), ' ') : text;
@@ -300,7 +300,7 @@ Widget _buildTappableParagraph(BuildContext context, String text,
 
   // Extract words for batch checking
   final words = tokens.where((token) => token.trim().isNotEmpty).toList();
-  
+
   // Preload meanings for all words in this paragraph
   wordMeanings.preloadMeanings(words);
 
@@ -308,9 +308,9 @@ Widget _buildTappableParagraph(BuildContext context, String text,
   return Obx(() {
     // read reactive version so Obx rebuilds when meanings change
     wordMeanings.version.value;
-    
+
     final List<TextSpan> tSpans = [];
-    
+
     for (final token in tokens) {
       // if token is whitespace, render plainly
       if (token.trim().isEmpty) {
@@ -321,7 +321,7 @@ Widget _buildTappableParagraph(BuildContext context, String text,
       final word = token.trim();
       final hasMeaning = wordMeanings.hasMeaningInCache(word);
       final isAdmin = authService.isAdmin.value;
-      
+
       // Make words tappable based on user role and meaning availability
       TapGestureRecognizer? recognizer;
       if (isAdmin || hasMeaning) {
@@ -342,22 +342,31 @@ Widget _buildTappableParagraph(BuildContext context, String text,
       if (hasMeaning) {
         // Highlight words that have meanings (for all users)
         wordStyle = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
-          decoration: TextDecoration.underline,
-          decorationColor: Theme.of(context).colorScheme.primary,
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w600,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
-        ) ?? const TextStyle();
+              decoration: TextDecoration.underline,
+              decorationColor: Theme.of(context).colorScheme.primary,
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w600,
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .primaryContainer
+                  .withOpacity(0.3),
+            ) ??
+            const TextStyle();
       } else if (isAdmin) {
         // For admin users, show subtle indication that words are tappable
         wordStyle = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
-          fontWeight: FontWeight.w500,
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
-        ) ?? const TextStyle();
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+              fontWeight: FontWeight.w500,
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerHighest
+                  .withOpacity(0.3),
+            ) ??
+            const TextStyle();
       } else {
         // Regular style for words without meanings (normal users)
-        wordStyle = style ?? Theme.of(context).textTheme.bodyLarge ?? const TextStyle();
+        wordStyle =
+            style ?? Theme.of(context).textTheme.bodyLarge ?? const TextStyle();
       }
 
       tSpans.add(TextSpan(

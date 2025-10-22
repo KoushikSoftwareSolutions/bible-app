@@ -22,13 +22,7 @@ class AuthScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
-        ],
+        // Settings removed temporarily
       ),
       body: LayoutBuilder(builder: (context, c) {
         final isWide = c.maxWidth > 720;

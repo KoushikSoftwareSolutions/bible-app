@@ -12,7 +12,6 @@ import 'screens/chapters/chapters_screen.dart';
 import 'screens/verses/verses_screen.dart';
 import 'screens/auth/auth_screen.dart';
 import 'screens/auth/admin_screen.dart';
-import 'screens/settings/settings_screen.dart';
 import 'screens/meanings/meaning_view_screen.dart';
 import 'screens/meanings/meaning_edit_screen.dart';
 import 'bindings/global_bindings.dart';
@@ -43,11 +42,9 @@ void main() async {
   // Previously we initialized a settings service here; per request we won't register it globally.
 
   // Ensure ThemeController is available and loaded (persists its own values)
-  if (!Get.isRegistered<ThemeController>()) {
-    Get.put(ThemeController());
-  }
+  final themeController = Get.put(ThemeController());
 
-  runApp(MyApp(themeController: ThemeController()));
+  runApp(MyApp(themeController: themeController));
 }
 
 class MyApp extends StatelessWidget {
@@ -114,7 +111,7 @@ class MyApp extends StatelessWidget {
         //   final content = child ?? const SizedBox();
         //   return MediaQuery(data: media, child: content);
         // },
-        initialRoute: '/auth',
+        initialRoute: '/login/user',
         getPages: [
           GetPage(
             name: '/auth',
@@ -148,10 +145,7 @@ class MyApp extends StatelessWidget {
             page: () => const VersesScreen(),
             binding: VersesBinding(),
           ),
-          GetPage(
-            name: '/settings',
-            page: () => const SettingsScreen(),
-          ),
+          // Settings route removed temporarily
           GetPage(
             name: '/meanings/view',
             page: () => MeaningViewScreen(word: Get.arguments['word']),

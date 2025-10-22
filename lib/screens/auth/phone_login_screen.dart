@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:telugu_bible_app/screens/auth/auth_controller.dart';
 
 class PhoneLoginScreen extends StatelessWidget {
@@ -9,7 +8,7 @@ class PhoneLoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<AuthController>();
-    final storage = GetStorage();
+    // storage removed; not used here
     final phoneCtrl = TextEditingController();
 
     InputDecoration deco(String hint) => InputDecoration(
@@ -33,22 +32,24 @@ class PhoneLoginScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
+        // Settings removed temporarily
         actions: [
           IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
+            icon: const Icon(Icons.admin_panel_settings),
+            onPressed: () {
+              Get.toNamed('/login/admin');
+            },
           ),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Image.asset('assets/login.png'),
-            const SizedBox(height: 12),
+            // const SizedBox(height: 8),
             TextField(
               controller: phoneCtrl,
               keyboardType: TextInputType.phone,

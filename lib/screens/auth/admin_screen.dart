@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:telugu_bible_app/screens/auth/auth_controller.dart';
-import 'package:get_storage/get_storage.dart';
 
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final box = GetStorage();
     final controller = Get.find<AuthController>();
     final emailCtrl = TextEditingController();
     final passCtrl = TextEditingController();
@@ -34,22 +32,16 @@ class AdminScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
-        ],
+        // Settings removed temporarily
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Image.asset('assets/login.png'),
-            const SizedBox(height: 12),
+            // const SizedBox(height: 8),
             TextField(
               controller: emailCtrl,
               keyboardType: TextInputType.emailAddress,
@@ -62,20 +54,23 @@ class AdminScreen extends StatelessWidget {
               decoration: deco('Password'),
             ),
             const SizedBox(height: 12),
-            Obx(() => controller.isLoading.value ? const Center(child: CircularProgressIndicator()) : FilledButton.icon(
-                  icon: const Icon(Icons.admin_panel_settings),
-                  label: const Text('Login'),
-                  onPressed: () async {
-                    if (emailCtrl.text.trim().isNotEmpty &&
-                        passCtrl.text.trim().isNotEmpty) {
-                      await controller.handleAdminSignIn(
-                          emailCtrl.text.trim(), passCtrl.text.trim());
-                    } else {
-                      Get.snackbar('Invalid Input', 'Please enter both email and password',
-                          snackPosition: SnackPosition.BOTTOM);
-                    }
-                  },
-                ))
+            Obx(() => controller.isLoading.value
+                ? const Center(child: CircularProgressIndicator())
+                : FilledButton.icon(
+                    icon: const Icon(Icons.admin_panel_settings),
+                    label: const Text('Login'),
+                    onPressed: () async {
+                      if (emailCtrl.text.trim().isNotEmpty &&
+                          passCtrl.text.trim().isNotEmpty) {
+                        await controller.handleAdminSignIn(
+                            emailCtrl.text.trim(), passCtrl.text.trim());
+                      } else {
+                        Get.snackbar('Invalid Input',
+                            'Please enter both email and password',
+                            snackPosition: SnackPosition.BOTTOM);
+                      }
+                    },
+                  ))
           ],
         ),
       ),

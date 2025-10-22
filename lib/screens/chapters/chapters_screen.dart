@@ -42,13 +42,7 @@ class ChaptersScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Chapters'),
         centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
-        ],
+          // Settings removed temporarily
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
         bottom: PreferredSize(

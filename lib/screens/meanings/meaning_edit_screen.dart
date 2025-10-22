@@ -204,13 +204,7 @@ class _MeaningEditScreenState extends State<MeaningEditScreen> {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
-        ],
+        // Settings removed temporarily
       ),
       body: LayoutBuilder(builder: (context, constraints) {
         final isLandscape = constraints.maxWidth > constraints.maxHeight;

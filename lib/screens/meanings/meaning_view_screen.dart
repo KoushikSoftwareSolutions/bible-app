@@ -150,11 +150,7 @@ class _MeaningViewScreenState extends State<MeaningViewScreen> {
                 });
               },
             ),
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
+          // Settings removed temporarily
         ],
       ),
       body: LayoutBuilder(builder: (context, constraints) {

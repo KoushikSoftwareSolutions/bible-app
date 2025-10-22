@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:telugu_bible_app/screens/auth/auth_controller.dart';
 import 'books_controller.dart';
 import '../../services/bible_service.dart';
 // import '../../controllers/theme_controller.dart';
 import '../../theme/theme_controller.dart';
+import '../../services/auth_service.dart';
 import 'package:get_storage/get_storage.dart';
 
 class BookScreen extends StatelessWidget {
@@ -12,8 +12,7 @@ class BookScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authController =
-        Get.isRegistered<AuthController>() ? Get.find<AuthController>() : null;
+    // AuthController not required here; use AuthService directly when needed
     final BooksController controller = Get.isRegistered<BooksController>()
         ? Get.find<BooksController>()
         : Get.put(BooksController());
@@ -48,28 +47,46 @@ class BookScreen extends StatelessWidget {
         title: const Text('Books'),
         centerTitle: true,
         actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
+          // Settings removed temporarily
           Builder(builder: (context) {
             final box = Get.isRegistered<GetStorage>()
                 ? Get.find<GetStorage>()
                 : GetStorage();
             final isAdmin = box.read('is_admin') == true;
             final isLogged = box.read('is_logged_in') == true;
-            if (isLogged && isAdmin) {
+            if (isLogged) {
               return IconButton(
                 tooltip: 'Logout',
                 icon: const Icon(Icons.logout),
-                onPressed: () {
-                  // box.remove('user_phone');
-                  box.write('is_logged_in', false);
-                  box.write('is_admin', false);
-                  authController?.signOut();
-                  Get.snackbar('Logged out', 'You have been logged out',
-                      snackPosition: SnackPosition.BOTTOM);
+                onPressed: () async {
+                  try {
+                    final authSvc = Get.isRegistered<AuthService>()
+                        ? Get.find<AuthService>()
+                        : Get.put(AuthService());
+
+                    if (isAdmin) {
+                      await authSvc.signOutAdmin();
+                    } else {
+                      await authSvc.signOutUser();
+                    }
+
+                    // Defensive: clear persistent flags
+                    box.write('is_logged_in', false);
+                    box.write('is_admin', false);
+                    box.remove('phone_number');
+
+                    // Navigate to auth screen
+                    Get.offAllNamed('/login/user');
+
+                    Get.snackbar(
+                      'Logged out',
+                      'You have been logged out',
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
+                  } catch (e) {
+                    Get.snackbar('Error', e.toString(),
+                        snackPosition: SnackPosition.BOTTOM);
+                  }
                 },
               );
             }
