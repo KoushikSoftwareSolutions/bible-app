@@ -27,7 +27,7 @@ class VersesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("$title Chapter"),
+        title: Text("Chapter ${title.split('.').last}"),
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
         centerTitle: true,
@@ -255,7 +255,7 @@ class VersesScreen extends StatelessWidget {
                       Expanded(
                         child: _buildTappableParagraph(
                           context,
-                          text.substring(3),
+                          text.trim().replaceFirst(RegExp(r'^\d+\s+'), ''),
                           controller,
                           wordMeanings,
                           authService,

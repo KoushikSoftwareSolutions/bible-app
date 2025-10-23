@@ -54,8 +54,17 @@ class BookScreen extends StatelessWidget {
                 : GetStorage();
             final isAdmin = box.read('is_admin') == true;
             final isLogged = box.read('is_logged_in') == true;
+            // Build action buttons depending on state
+            final List<Widget> actions = [];
+            if (isAdmin) {
+              actions.add(IconButton(
+                tooltip: 'Users',
+                icon: const Icon(Icons.group),
+                onPressed: () => Get.toNamed('/users'),
+              ));
+            }
             if (isLogged) {
-              return IconButton(
+              actions.add(IconButton(
                 tooltip: 'Logout',
                 icon: const Icon(Icons.logout),
                 onPressed: () async {
@@ -88,9 +97,11 @@ class BookScreen extends StatelessWidget {
                         snackPosition: SnackPosition.BOTTOM);
                   }
                 },
-              );
+              ));
             }
-            return const SizedBox.shrink();
+
+            if (actions.isEmpty) return const SizedBox.shrink();
+            return Row(mainAxisSize: MainAxisSize.min, children: actions);
           }),
         ],
         backgroundColor: Theme.of(context).colorScheme.surface,

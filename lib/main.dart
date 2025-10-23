@@ -14,6 +14,7 @@ import 'screens/auth/auth_screen.dart';
 import 'screens/auth/admin_screen.dart';
 import 'screens/meanings/meaning_view_screen.dart';
 import 'screens/meanings/meaning_edit_screen.dart';
+import 'screens/users/users_screen.dart';
 import 'bindings/global_bindings.dart';
 import 'bindings/books_binding.dart';
 import 'bindings/chapters_binding.dart';
@@ -154,6 +155,11 @@ class MyApp extends StatelessWidget {
           GetPage(
             name: '/meanings/edit',
             page: () => MeaningEditScreen(word: Get.arguments['word']),
+            binding: AuthBinding(),
+          ),
+          GetPage(
+            name: '/users',
+            page: () => const UsersScreen(),
             binding: AuthBinding(),
           ),
         ],

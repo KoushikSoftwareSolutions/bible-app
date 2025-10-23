@@ -19,6 +19,8 @@ dependencies:
   get: ^4.7.2
   get_storage: ^2.1.1
   image_picker: ^1.1.0
+  path_provider: ^2.0.15
+  csv: ^5.0.0
 
 dev_dependencies:
   flutter_lints: ^5.0.0
