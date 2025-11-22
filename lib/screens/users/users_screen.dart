@@ -88,7 +88,7 @@ class UsersScreen extends StatelessWidget {
 
                 final file = File(
                     '${exportDir.path}${Platform.pathSeparator}telugu_bible_users_${DateTime.now().millisecondsSinceEpoch}.csv');
-                debugPrint('Saving CSV to ${file.path}');
+                // CSV saved to file.path (logging suppressed)
                 await file.writeAsString(csv, flush: true);
 
                 Get.snackbar('Exported', 'Saved CSV to ${file.path}');
@@ -123,11 +123,11 @@ class UsersScreen extends StatelessWidget {
           final isDark = Theme.of(ctx).brightness == Brightness.dark;
           final base = scheme.surface;
           final shadowDark = isDark
-              ? Colors.black.withOpacity(0.6)
-              : Colors.black.withOpacity(0.08);
+              ? Colors.black.withAlpha((0.6 * 255).round())
+              : Colors.black.withAlpha((0.08 * 255).round());
           final shadowLight = isDark
-              ? Colors.white.withOpacity(0.06)
-              : Colors.white.withOpacity(0.9);
+              ? Colors.white.withAlpha((0.06 * 255).round())
+              : Colors.white.withAlpha((0.9 * 255).round());
           return BoxDecoration(
             color: base,
             borderRadius: BorderRadius.circular(12),
@@ -168,7 +168,7 @@ class UsersScreen extends StatelessWidget {
                       color: Theme.of(context)
                           .colorScheme
                           .primary
-                          .withOpacity(0.12),
+                          .withAlpha((0.12 * 255).round()),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(Icons.person,

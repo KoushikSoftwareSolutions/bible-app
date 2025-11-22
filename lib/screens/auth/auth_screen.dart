@@ -42,7 +42,10 @@ class AuthScreen extends StatelessWidget {
                 leading: CircleAvatar(
                   backgroundColor:
                       // ignore: deprecated_member_use
-                      Theme.of(context).colorScheme.primary.withOpacity(0.12),
+                      Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withAlpha((0.12 * 255).round()),
                   child: Icon(Icons.phone,
                       color: Theme.of(context).colorScheme.primary),
                 ),
@@ -54,8 +57,10 @@ class AuthScreen extends StatelessWidget {
               const SizedBox(height: 8),
               ListTile(
                 leading: CircleAvatar(
-                  backgroundColor:
-                      Theme.of(context).colorScheme.primary.withOpacity(0.12),
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withAlpha((0.12 * 255).round()),
                   child: Icon(Icons.admin_panel_settings,
                       color: Theme.of(context).colorScheme.primary),
                 ),

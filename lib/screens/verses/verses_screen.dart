@@ -47,7 +47,7 @@ class VersesScreen extends StatelessWidget {
                     .colorScheme
                     .surfaceContainerHighest
                     // ignore: deprecated_member_use
-                    .withOpacity(0.5),
+                    .withAlpha((0.5 * 255).round()),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -104,11 +104,11 @@ class VersesScreen extends StatelessWidget {
               final base = scheme.surface;
               final shadowDark = isDark
                   // ignore: deprecated_member_use
-                  ? Colors.black.withOpacity(0.6)
-                  : Colors.black.withOpacity(0.08);
+                  ? Colors.black.withAlpha((0.6 * 255).round())
+                  : Colors.black.withAlpha((0.08 * 255).round());
               final shadowLight = isDark
-                  ? Colors.white.withOpacity(0.06)
-                  : Colors.white.withOpacity(0.9);
+                  ? Colors.white.withAlpha((0.06 * 255).round())
+                  : Colors.white.withAlpha((0.9 * 255).round());
               return BoxDecoration(
                 color: base,
                 borderRadius: BorderRadius.circular(16),
@@ -349,18 +349,21 @@ Widget _buildTappableParagraph(
               backgroundColor: Theme.of(context)
                   .colorScheme
                   .primaryContainer
-                  .withOpacity(0.3),
+                  .withAlpha((0.3 * 255).round()),
             ) ??
             const TextStyle();
       } else if (isAdmin) {
         // For admin users, show subtle indication that words are tappable
         wordStyle = (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withAlpha((0.8 * 255).round()),
               fontWeight: FontWeight.w500,
               backgroundColor: Theme.of(context)
                   .colorScheme
                   .surfaceContainerHighest
-                  .withOpacity(0.3),
+                  .withAlpha((0.3 * 255).round()),
             ) ??
             const TextStyle();
       } else {

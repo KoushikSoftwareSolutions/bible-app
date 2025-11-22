@@ -27,7 +27,8 @@ class ThemeController extends GetxController {
     if (saved == null) {
       // No explicit user preference: follow system
       _hasSavedPreference = false;
-      final brightness = WidgetsBinding.instance.window.platformBrightness;
+      final brightness =
+          WidgetsBinding.instance.platformDispatcher.platformBrightness;
       isDarkMode.value = brightness == Brightness.dark;
     } else {
       _hasSavedPreference = true;

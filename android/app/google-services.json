@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "201357984089",
-    "project_id": "bible-app-ecc15",
-    "storage_bucket": "bible-app-ecc15.firebasestorage.app"
+    "project_number": "63286181312",
+    "project_id": "bible-app-backend-43e75",
+    "storage_bucket": "bible-app-backend-43e75.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:201357984089:android:a607702c8ac28390858c48",
+        "mobilesdk_app_id": "1:63286181312:android:8e0fe7f79104ccccbadc25",
         "android_client_info": {
           "package_name": "com.teluguBible.telugu_bible_app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB6Y8nRjWQIgCyKHObZkrWN-Qj3zVs6uek"
+          "current_key": "AIzaSyDxEwU-433iPGZM6ZczmXlpLLB7fB2dXa8"
         }
       ],
       "services": {

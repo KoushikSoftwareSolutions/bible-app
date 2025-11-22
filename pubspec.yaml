@@ -9,6 +9,7 @@ environment:
   sdk: ^3.6.0
 dependencies:
   cloud_firestore: ^6.0.3
+  csv: ^5.0.0
   cupertino_icons: ^1.0.8
   dio: ^5.9.0
   firebase_auth: ^6.1.1
@@ -16,16 +17,23 @@ dependencies:
   firebase_storage: ^13.0.3
   flutter:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.4
   get: ^4.7.2
   get_storage: ^2.1.1
   image_picker: ^1.1.0
   path_provider: ^2.0.15
-  csv: ^5.0.0
 
 dev_dependencies:
   flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/logo.png"
+  adaptive_icon_background: "#3E2901"
+  adaptive_icon_foreground: "assets/logo.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

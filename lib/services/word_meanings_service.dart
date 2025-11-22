@@ -1,15 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 
 class WordMeaningsService extends GetxService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  
+
   // Cache to store words that have meanings to avoid repeated Firestore queries
   final Map<String, bool> _wordCache = {};
   final Map<String, Map<String, dynamic>> _fullWordCache = {};
   final RxInt _version = 0.obs;
   final RxBool _isInitialized = false.obs;
-  
+
   // Getter for reactive updates
   RxInt get version => _version;
   RxBool get isInitialized => _isInitialized;
@@ -22,10 +23,8 @@ class WordMeaningsService extends GetxService {
   // Load all words from Firestore and cache them
   Future<void> _loadAllWords() async {
     try {
-      print('Loading all words from Firestore...');
-      final querySnapshot = await _firestore
-          .collection('words')
-          .get();
+      debugPrint('Loading all words from Firestore...');
+      final querySnapshot = await _firestore.collection('words').get();
 
       _wordCache.clear();
       _fullWordCache.clear();
@@ -39,12 +38,13 @@ class WordMeaningsService extends GetxService {
         }
       }
 
-      print('Loaded ${_wordCache.length} words into cache');
+      debugPrint('Loaded ${_wordCache.length} words into cache');
       _isInitialized.value = true;
       _version.value++;
     } catch (e) {
-      print('Error loading all words: $e');
-      _isInitialized.value = true; // Still mark as initialized to prevent blocking
+      debugPrint('Error loading all words: $e');
+      _isInitialized.value =
+          true; // Still mark as initialized to prevent blocking
     }
   }
 
@@ -54,7 +54,7 @@ class WordMeaningsService extends GetxService {
     if (!_isInitialized.value) {
       await waitForInitialization();
     }
-    
+
     // Check cache first
     return _wordCache[word] ?? false;
   }
@@ -65,9 +65,9 @@ class WordMeaningsService extends GetxService {
     if (!_isInitialized.value) {
       await waitForInitialization();
     }
-    
+
     final Map<String, bool> results = {};
-    
+
     // All words are now in cache, so just check cache
     for (final word in words) {
       results[word] = _wordCache[word] ?? false;
@@ -82,7 +82,7 @@ class WordMeaningsService extends GetxService {
     if (!_isInitialized.value) {
       await waitForInitialization();
     }
-    
+
     final data = _fullWordCache[word];
     return data?['meaning']?.toString();
   }
@@ -93,7 +93,7 @@ class WordMeaningsService extends GetxService {
     if (!_isInitialized.value) {
       await waitForInitialization();
     }
-    
+
     final data = _fullWordCache[word];
     if (data != null) {
       return List<String>.from(data['imageUrls'] ?? []);
@@ -117,7 +117,7 @@ class WordMeaningsService extends GetxService {
   Future<void> clearCacheForWord(String word) async {
     _wordCache.remove(word);
     _fullWordCache.remove(word);
-    
+
     // Reload the specific word from Firestore
     try {
       final querySnapshot = await _firestore
@@ -135,11 +135,11 @@ class WordMeaningsService extends GetxService {
         _fullWordCache.remove(word);
       }
     } catch (e) {
-      print('Error refreshing word "$word": $e');
+      debugPrint('Error refreshing word "$word": $e');
       _wordCache[word] = false;
       _fullWordCache.remove(word);
     }
-    
+
     _version.value++;
   }
 

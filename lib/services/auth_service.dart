@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:flutter/foundation.dart';
 
 class AuthService extends GetxService {
   // Dependencies
@@ -40,7 +41,7 @@ class AuthService extends GetxService {
     // Check existing login state from storage
     final isLoggedInValue = _storage.read('is_logged_in') ?? false;
     final isAdminValue = _storage.read('is_admin') ?? false;
-    
+
     isLoggedIn.value = isLoggedInValue;
     isAdmin.value = isAdminValue;
 
@@ -56,10 +57,7 @@ class AuthService extends GetxService {
   // Check if user has admin privileges
   Future<void> _checkAdminStatus(String uid) async {
     try {
-      final userDoc = await _firestore
-          .collection('admins')
-          .doc(uid)
-          .get();
+      final userDoc = await _firestore.collection('admins').doc(uid).get();
 
       if (userDoc.exists) {
         isAdmin.value = true;
@@ -73,7 +71,7 @@ class AuthService extends GetxService {
         await _storage.remove('is_logged_in');
       }
     } catch (e) {
-      print('Error checking admin status: $e');
+      debugPrint('Error checking admin status: $e');
       isAdmin.value = false;
       isLoggedIn.value = false;
     }

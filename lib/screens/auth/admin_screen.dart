@@ -17,7 +17,7 @@ class AdminScreen extends StatelessWidget {
           fillColor: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.5),
+              .withAlpha((0.5 * 255).round()),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,

@@ -38,7 +38,10 @@ class BookScreen extends StatelessWidget {
       return base.copyWith(
         fontStyle: FontStyle.italic,
         fontSize: 14 * scale,
-        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.6 * 255).round()),
       );
     }
 
@@ -119,7 +122,7 @@ class BookScreen extends StatelessWidget {
                 fillColor: Theme.of(context)
                     .colorScheme
                     .surfaceContainerHighest
-                    .withOpacity(0.5),
+                    .withAlpha((0.5 * 255).round()),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -160,11 +163,11 @@ class BookScreen extends StatelessWidget {
               final isDark = Theme.of(ctx).brightness == Brightness.dark;
               final base = scheme.surface;
               final shadowDark = isDark
-                  ? Colors.black.withOpacity(0.6)
-                  : Colors.black.withOpacity(0.08);
+                  ? Colors.black.withAlpha((0.6 * 255).round())
+                  : Colors.black.withAlpha((0.08 * 255).round());
               final shadowLight = isDark
-                  ? Colors.white.withOpacity(0.06)
-                  : Colors.white.withOpacity(0.9);
+                  ? Colors.white.withAlpha((0.06 * 255).round())
+                  : Colors.white.withAlpha((0.9 * 255).round());
               return BoxDecoration(
                 color: base,
                 borderRadius: BorderRadius.circular(16),
@@ -220,7 +223,7 @@ class BookScreen extends StatelessWidget {
                                   color: Theme.of(context)
                                       .colorScheme
                                       .primary
-                                      .withOpacity(0.12),
+                                      .withAlpha((0.12 * 255).round()),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(Icons.menu_book,

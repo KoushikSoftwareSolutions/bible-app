@@ -41,46 +41,49 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDGuutRtKwiN9c510omThmCiYFQdDoFeso',
-    appId: '1:201357984089:web:e87f4b30cd5bb8ed858c48',
-    messagingSenderId: '201357984089',
-    projectId: 'bible-app-ecc15',
-    authDomain: 'bible-app-ecc15.firebaseapp.com',
-    storageBucket: 'bible-app-ecc15.firebasestorage.app',
+    apiKey: 'AIzaSyCL2Kvo4UtH4_O-6Nztu6xIUgqZLphzWTc',
+    appId: '1:63286181312:web:fadba1106cc13a94badc25',
+    messagingSenderId: '63286181312',
+    projectId: 'bible-app-backend-43e75',
+    authDomain: 'bible-app-backend-43e75.firebaseapp.com',
+    storageBucket: 'bible-app-backend-43e75.firebasestorage.app',
+    measurementId: 'G-NPB9GVPB9R',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB6Y8nRjWQIgCyKHObZkrWN-Qj3zVs6uek',
-    appId: '1:201357984089:android:a607702c8ac28390858c48',
-    messagingSenderId: '201357984089',
-    projectId: 'bible-app-ecc15',
-    storageBucket: 'bible-app-ecc15.firebasestorage.app',
+    apiKey: 'AIzaSyDxEwU-433iPGZM6ZczmXlpLLB7fB2dXa8',
+    appId: '1:63286181312:android:8e0fe7f79104ccccbadc25',
+    messagingSenderId: '63286181312',
+    projectId: 'bible-app-backend-43e75',
+    storageBucket: 'bible-app-backend-43e75.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyD02FMuDwW_e2Qc3umI1bIcfeQz7eOb1Uw',
-    appId: '1:201357984089:ios:f3c255c27172fccd858c48',
-    messagingSenderId: '201357984089',
-    projectId: 'bible-app-ecc15',
-    storageBucket: 'bible-app-ecc15.firebasestorage.app',
+    apiKey: 'AIzaSyAgpPrEeV-ijwgbARCeh_FhO9sDBUjRAno',
+    appId: '1:63286181312:ios:f4cd1c4fae2d5174badc25',
+    messagingSenderId: '63286181312',
+    projectId: 'bible-app-backend-43e75',
+    storageBucket: 'bible-app-backend-43e75.firebasestorage.app',
     iosBundleId: 'com.teluguBible.teluguBibleApp',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyD02FMuDwW_e2Qc3umI1bIcfeQz7eOb1Uw',
-    appId: '1:201357984089:ios:f3c255c27172fccd858c48',
-    messagingSenderId: '201357984089',
-    projectId: 'bible-app-ecc15',
-    storageBucket: 'bible-app-ecc15.firebasestorage.app',
+    apiKey: 'AIzaSyAgpPrEeV-ijwgbARCeh_FhO9sDBUjRAno',
+    appId: '1:63286181312:ios:f4cd1c4fae2d5174badc25',
+    messagingSenderId: '63286181312',
+    projectId: 'bible-app-backend-43e75',
+    storageBucket: 'bible-app-backend-43e75.firebasestorage.app',
     iosBundleId: 'com.teluguBible.teluguBibleApp',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDGuutRtKwiN9c510omThmCiYFQdDoFeso',
-    appId: '1:201357984089:web:5d4659dd57310cd8858c48',
-    messagingSenderId: '201357984089',
-    projectId: 'bible-app-ecc15',
-    authDomain: 'bible-app-ecc15.firebaseapp.com',
-    storageBucket: 'bible-app-ecc15.firebasestorage.app',
+    apiKey: 'AIzaSyCL2Kvo4UtH4_O-6Nztu6xIUgqZLphzWTc',
+    appId: '1:63286181312:web:0a8fabd1239a53d1badc25',
+    messagingSenderId: '63286181312',
+    projectId: 'bible-app-backend-43e75',
+    authDomain: 'bible-app-backend-43e75.firebaseapp.com',
+    storageBucket: 'bible-app-backend-43e75.firebasestorage.app',
+    measurementId: 'G-19QJTM10WR',
   );
+
 }

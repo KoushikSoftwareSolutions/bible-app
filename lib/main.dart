@@ -91,79 +91,64 @@ class MyApp extends StatelessWidget {
     //       .copyWith(),
     // );
 
-    return Obx(() {
-      // final useHigh = themeCtrl.highContrast.value;
-      // final lightTheme = useHigh ? highContrastLight : baseLight;
-      // final darkTheme = useHigh ? highContrastDark : baseDark;
-
-      return GetMaterialApp(
-        title: 'Telugu Bible App',
-        debugShowCheckedModeBanner: false,
-        initialBinding: GlobalBindings(),
-        theme: themeController.lightTheme,
-        darkTheme: themeController.darkTheme,
-        themeMode: themeController.theme,
-        // Rebuild when textScale changes
-        // builder: (context, child) {
-        //   final scale = themeCtrl.textScale.value;
-        //   // ignore: deprecated_member_use
-        //   final media = MediaQuery.of(context)
-        //       .copyWith(textScaler: TextScaler.linear(scale));
-        //   final content = child ?? const SizedBox();
-        //   return MediaQuery(data: media, child: content);
-        // },
-        initialRoute: '/login/user',
-        getPages: [
-          GetPage(
-            name: '/auth',
-            page: () => const AuthScreen(),
-            binding: AuthBinding(),
-          ),
-          GetPage(
-            name: '/login/admin',
-            page: () => const AdminScreen(),
-            binding: AuthBinding(),
-          ),
-          GetPage(
-            name: '/login/user',
-            page: () => const PhoneLoginScreen(),
-            binding: AuthBinding(),
-          ),
-          GetPage(
-            name: '/books',
-            page: () => const BookScreen(),
-            binding: BooksBinding(),
-          ),
-          // Chapters route expects a bookId parameter: /chapters/:bookId
-          GetPage(
-            name: '/chapters/:bookId',
-            page: () => const ChaptersScreen(),
-            binding: ChaptersBinding(),
-          ),
-          // Verses route expects a chapterId parameter: /verses/:chapterId
-          GetPage(
-            name: '/verses/:chapterId',
-            page: () => const VersesScreen(),
-            binding: VersesBinding(),
-          ),
-          // Settings route removed temporarily
-          GetPage(
-            name: '/meanings/view',
-            page: () => MeaningViewScreen(word: Get.arguments['word']),
-            binding: AuthBinding(),
-          ),
-          GetPage(
-            name: '/meanings/edit',
-            page: () => MeaningEditScreen(word: Get.arguments['word']),
-            binding: AuthBinding(),
-          ),
-          GetPage(
-            name: '/users',
-            page: () => const UsersScreen(),
-            binding: AuthBinding(),
-          ),
-        ],
-      );
-    });
+    return GetMaterialApp(
+      title: 'Telugu Bible App',
+      debugShowCheckedModeBanner: false,
+      initialBinding: GlobalBindings(),
+      theme: themeController.lightTheme,
+      darkTheme: themeController.darkTheme,
+      themeMode: themeController.theme,
+      initialRoute: '/login/user',
+      getPages: [
+        GetPage(
+          name: '/auth',
+          page: () => const AuthScreen(),
+          binding: AuthBinding(),
+        ),
+        GetPage(
+          name: '/login/admin',
+          page: () => const AdminScreen(),
+          binding: AuthBinding(),
+        ),
+        GetPage(
+          name: '/login/user',
+          page: () => const PhoneLoginScreen(),
+          binding: AuthBinding(),
+        ),
+        GetPage(
+          name: '/books',
+          page: () => const BookScreen(),
+          binding: BooksBinding(),
+        ),
+        // Chapters route expects a bookId parameter: /chapters/:bookId
+        GetPage(
+          name: '/chapters/:bookId',
+          page: () => const ChaptersScreen(),
+          binding: ChaptersBinding(),
+        ),
+        // Verses route expects a chapterId parameter: /verses/:chapterId
+        GetPage(
+          name: '/verses/:chapterId',
+          page: () => const VersesScreen(),
+          binding: VersesBinding(),
+        ),
+        // Settings route removed temporarily
+        GetPage(
+          name: '/meanings/view',
+          page: () => MeaningViewScreen(word: Get.arguments['word']),
+          binding: AuthBinding(),
+        ),
+        GetPage(
+          name: '/meanings/edit',
+          page: () => MeaningEditScreen(word: Get.arguments['word']),
+          binding: AuthBinding(),
+        ),
+        GetPage(
+          name: '/users',
+          page: () => const UsersScreen(),
+          binding: AuthBinding(),
+        ),
+      ],
+    );
   }
 }
