@@ -65,6 +65,11 @@ class BookScreen extends StatelessWidget {
                 icon: const Icon(Icons.group),
                 onPressed: () => Get.toNamed('/users'),
               ));
+              actions.add(IconButton(
+                tooltip: 'Manage Meanings',
+                icon: const Icon(Icons.manage_search),
+                onPressed: () => Get.toNamed('/meanings/manage'),
+              ));
             }
             if (isLogged) {
               actions.add(IconButton(

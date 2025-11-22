@@ -15,6 +15,8 @@ import 'screens/auth/admin_screen.dart';
 import 'screens/meanings/meaning_view_screen.dart';
 import 'screens/meanings/meaning_edit_screen.dart';
 import 'screens/users/users_screen.dart';
+import 'screens/splash/splash_screen.dart';
+import 'screens/meanings/manage_meanings_screen.dart';
 import 'bindings/global_bindings.dart';
 import 'bindings/books_binding.dart';
 import 'bindings/chapters_binding.dart';
@@ -40,9 +42,6 @@ void main() async {
     StorageHelper.isAvailable = false;
   }
 
-  // Previously we initialized a settings service here; per request we won't register it globally.
-
-  // Ensure ThemeController is available and loaded (persists its own values)
   final themeController = Get.put(ThemeController());
 
   runApp(MyApp(themeController: themeController));
@@ -56,41 +55,6 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    // Ensure ThemeController is available (defensive: register if missing)
-    // final themeCtrl = Get.isRegistered<ThemeController>()
-    //     ? Get.find<ThemeController>()
-    //     : Get.put(ThemeController());
-    // // Define base themes and high-contrast variants
-    // final baseLight = ThemeData(
-    //   colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-    //   useMaterial3: true,
-    // );
-    // final baseDark = ThemeData.dark();
-
-    // final highContrastLight = baseLight.copyWith(
-    //   colorScheme: baseLight.colorScheme.copyWith(
-    //     primary: Colors.black,
-    //     onPrimary: Colors.white,
-    //     surface: Colors.white,
-    //     onSurface: Colors.black,
-    //   ),
-    //   textTheme: baseLight.textTheme
-    //       .apply(bodyColor: Colors.black, displayColor: Colors.black)
-    //       .copyWith(),
-    // );
-
-    // final highContrastDark = baseDark.copyWith(
-    //   colorScheme: baseDark.colorScheme.copyWith(
-    //     primary: Colors.white,
-    //     onPrimary: Colors.black,
-    //     surface: Colors.black,
-    //     onSurface: Colors.white,
-    //   ),
-    //   textTheme: baseDark.textTheme
-    //       .apply(bodyColor: Colors.white, displayColor: Colors.white)
-    //       .copyWith(),
-    // );
-
     return GetMaterialApp(
       title: 'Telugu Bible App',
       debugShowCheckedModeBanner: false,
@@ -98,8 +62,12 @@ class MyApp extends StatelessWidget {
       theme: themeController.lightTheme,
       darkTheme: themeController.darkTheme,
       themeMode: themeController.theme,
-      initialRoute: '/login/user',
+      initialRoute: '/splash',
       getPages: [
+        GetPage(
+          name: '/splash',
+          page: () => const SplashScreen(),
+        ),
         GetPage(
           name: '/auth',
           page: () => const AuthScreen(),
@@ -141,6 +109,11 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/meanings/edit',
           page: () => MeaningEditScreen(word: Get.arguments['word']),
+          binding: AuthBinding(),
+        ),
+        GetPage(
+          name: '/meanings/manage',
+          page: () => const ManageMeaningsScreen(),
           binding: AuthBinding(),
         ),
         GetPage(

@@ -23,18 +23,21 @@ class AuthService extends GetxService {
 
   // Initialize the service
   Future<void> _initialize() async {
-    // Listen to Firebase Auth state changes
-    _auth.authStateChanges().listen((User? user) {
+    // Listen to Firebase Auth state changes.
+    // Note: regular users are phone-only and persisted in GetStorage —
+    // do not clear those local flags just because there is no Firebase user.
+    _auth.authStateChanges().listen((User? user) async {
       currentUser.value = user;
       if (user != null) {
-        // User is signed in with Firebase Auth
-        _checkAdminStatus(user.uid);
+        // User is signed in with Firebase Auth (likely an admin)
+        await _checkAdminStatus(user.uid);
       } else {
-        // User is signed out
-        isLoggedIn.value = false;
-        isAdmin.value = false;
-        _storage.remove('is_logged_in');
-        _storage.remove('is_admin');
+        // No Firebase user present. Respect persisted local state
+        // so regular (phone-only) users remain logged in across app restarts.
+        final storedLoggedIn = _storage.read('is_logged_in') ?? false;
+        final storedIsAdmin = _storage.read('is_admin') ?? false;
+        isLoggedIn.value = storedLoggedIn;
+        isAdmin.value = storedIsAdmin;
       }
     });
 
