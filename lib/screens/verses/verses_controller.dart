@@ -237,11 +237,11 @@ class VersesController extends GetxController {
     }
   }
 
-  /// Build verse key for Firestore (format: "bookId.chapterNumber.verseNumber")
+  /// Build verse key for Firestore (format: "bookId.chapterNumber.verseNumber" or "bookId.chapterNumber.styleCode")
   String? _buildVerseKey(Verse verse) {
     if (chapterId == null) return null;
 
-    // Extract verse number from reference
+    // Extract verse number or style code from reference
     final ref = verse.reference;
 
     // Check if it's a numeric verse number
@@ -250,12 +250,29 @@ class VersesController extends GetxController {
       return '$chapterId.$ref';
     }
 
+    // Check if it's an intro chapter style code (mt, is, ip, io1, etc.)
+    if (ref == 'mt' || ref == 'is' || ref == 'ip' || ref.startsWith('io')) {
+      // Use the verse ID for intro chapters to ensure uniqueness
+      return '${verse.id}';
+    }
+
     return null;
   }
 
-  /// Check if reference is a regular verse number (not a style code)
+  /// Check if reference is a regular verse number or intro chapter style code
   bool _isRegularVerse(String reference) {
-    return RegExp(r'^\d+$').hasMatch(reference);
+    // Include numeric verse numbers
+    if (RegExp(r'^\d+$').hasMatch(reference)) return true;
+
+    // Include intro chapter style codes
+    if (reference == 'mt' ||
+        reference == 'is' ||
+        reference == 'ip' ||
+        reference.startsWith('io')) {
+      return true;
+    }
+
+    return false;
   }
 
   /// Get verse key for a specific verse (public for UI use)

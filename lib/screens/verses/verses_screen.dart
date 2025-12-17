@@ -181,6 +181,14 @@ class VersesScreen extends StatelessWidget {
                                     fontSize: accessible ? 28 : null),
                           ),
                           const SizedBox(height: 12),
+                          _buildCommentSection(
+                            context,
+                            item,
+                            controller,
+                            commentsService,
+                            authService,
+                            accessible,
+                          ),
                         ],
                       ),
                     );
@@ -212,6 +220,14 @@ class VersesScreen extends StatelessWidget {
                                       20,
                                 ),
                           ),
+                          _buildCommentSection(
+                            context,
+                            item,
+                            controller,
+                            commentsService,
+                            authService,
+                            accessible,
+                          ),
                           // const SizedBox(height: 8),
                           // Text(
                           //   text,
@@ -228,14 +244,27 @@ class VersesScreen extends StatelessWidget {
                     padding:
                         EdgeInsets.symmetric(vertical: vPad, horizontal: hPad),
                     margin: EdgeInsets.only(bottom: accessible ? 18.0 : 12.0),
-                    child: _buildTappableParagraph(
-                        context, text, controller, wordMeanings, authService,
-                        style: accessible
-                            ? Theme.of(context)
-                                .textTheme
-                                .bodyLarge
-                                ?.copyWith(fontSize: 18)
-                            : null),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildTappableParagraph(context, text, controller,
+                            wordMeanings, authService,
+                            style: accessible
+                                ? Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.copyWith(fontSize: 18)
+                                : null),
+                        _buildCommentSection(
+                          context,
+                          item,
+                          controller,
+                          commentsService,
+                          authService,
+                          accessible,
+                        ),
+                      ],
+                    ),
                   );
                 }
 
@@ -427,7 +456,7 @@ Widget _buildCommentSection(
 ) {
   final verseKey = controller.getVerseKey(verse);
 
-  // Only show comment section for regular verses (not titles/paragraphs)
+  // Show comment section for verses and intro chapters that have a valid key
   if (verseKey == null) return const SizedBox.shrink();
 
   return Obx(() {
