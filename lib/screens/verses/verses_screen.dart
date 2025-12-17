@@ -159,9 +159,12 @@ class VersesScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const SizedBox(height: 8),
-                          Text(
+                          _buildTappableParagraph(
+                            context,
                             text.split('\n').first,
-                            textAlign: TextAlign.center,
+                            controller,
+                            wordMeanings,
+                            authService,
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineLarge
@@ -183,8 +186,12 @@ class VersesScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          _buildTappableParagraph(
+                            context,
                             text.split('\n').first,
+                            controller,
+                            wordMeanings,
+                            authService,
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium

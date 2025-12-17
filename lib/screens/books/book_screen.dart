@@ -236,36 +236,41 @@ class BookScreen extends StatelessWidget {
                                         Theme.of(context).colorScheme.primary),
                               ),
                               const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: titleBase(
-                                        Theme.of(context).textTheme, scale),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.menu_book,
-                                        size: 14 * scale,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary
-                                            // ignore: deprecated_member_use
-                                            .withOpacity(0.7),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _ChapterCount(
-                                        bookId: id,
-                                        scale: scale,
-                                        textStyle: subtitleBase(
-                                            Theme.of(context).textTheme, scale),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      title,
+                                      style: titleBase(
+                                          Theme.of(context).textTheme, scale),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.menu_book,
+                                          size: 14 * scale,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary
+                                              // ignore: deprecated_member_use
+                                              .withOpacity(0.7),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        _ChapterCount(
+                                          bookId: id,
+                                          scale: scale,
+                                          textStyle: subtitleBase(
+                                              Theme.of(context).textTheme,
+                                              scale),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ]),
                           ),

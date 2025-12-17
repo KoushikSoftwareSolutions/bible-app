@@ -53,7 +53,7 @@ class _SplashScreenState extends State<SplashScreen> {
             // Simple logo/title for splash
             Image.asset('assets/logo.png', width: 120, height: 120),
             const SizedBox(height: 16),
-            Text('Telugu Bible',
+            Text('Telugu Bible Dictionary',
                 style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 20),
             const SizedBox(
