@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'verses_controller.dart';
 import '../../services/word_meanings_service.dart';
 import '../../services/auth_service.dart';
+import '../../services/verse_comments_service.dart';
 import '../../theme/theme_controller.dart';
 import 'package:flutter/gestures.dart';
 
@@ -20,6 +21,13 @@ class VersesScreen extends StatelessWidget {
 
     // ensure AuthService is available
     final AuthService authService = Get.find<AuthService>();
+
+    // ensure VerseCommentsService is available
+    final VerseCommentsService commentsService =
+        Get.isRegistered<VerseCommentsService>()
+            ? Get.find<VerseCommentsService>()
+            : Get.put(VerseCommentsService());
+
     final ThemeController themeCtrl = Get.isRegistered<ThemeController>()
         ? Get.find<ThemeController>()
         : Get.put(ThemeController());
@@ -238,45 +246,59 @@ class VersesScreen extends StatelessWidget {
                   padding:
                       EdgeInsets.symmetric(vertical: vPad, horizontal: hPad),
                   margin: EdgeInsets.only(bottom: accessible ? 16.0 : 8.0),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // fixed-width column for verse number
-                      SizedBox(
-                        width: accessible ? 56 : 40,
-                        child: ref.isNotEmpty
-                            ? Text(
-                                ref,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: accessible ? 16 : 18),
-                                textAlign: TextAlign.left,
-                              )
-                            : const SizedBox.shrink(),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // fixed-width column for verse number
+                          SizedBox(
+                            width: accessible ? 56 : 40,
+                            child: ref.isNotEmpty
+                                ? Text(
+                                    ref,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: accessible ? 16 : 18),
+                                    textAlign: TextAlign.left,
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                          SizedBox(width: accessible ? 12 : 8),
+                          // flexible text column
+                          Expanded(
+                            child: _buildTappableParagraph(
+                              context,
+                              text.trim().replaceFirst(RegExp(r'^\d+\s+'), ''),
+                              controller,
+                              wordMeanings,
+                              authService,
+                              style: accessible
+                                  ? Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(fontSize: 18)
+                                  : Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(fontSize: 18),
+                              collapseNewlines: true,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(width: accessible ? 12 : 8),
-                      // flexible text column
-                      Expanded(
-                        child: _buildTappableParagraph(
-                          context,
-                          text.trim().replaceFirst(RegExp(r'^\d+\s+'), ''),
-                          controller,
-                          wordMeanings,
-                          authService,
-                          style: accessible
-                              ? Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(fontSize: 18)
-                              : Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(fontSize: 18),
-                          collapseNewlines: true,
-                        ),
+                      // Add comment section below verse
+                      _buildCommentSection(
+                        context,
+                        item,
+                        controller,
+                        commentsService,
+                        authService,
+                        accessible,
                       ),
                     ],
                   ),
@@ -393,4 +415,194 @@ Widget _buildTappableParagraph(
       ),
     );
   });
+}
+
+Widget _buildCommentSection(
+  BuildContext context,
+  dynamic verse,
+  VersesController controller,
+  VerseCommentsService commentsService,
+  AuthService authService,
+  bool accessible,
+) {
+  final verseKey = controller.getVerseKey(verse);
+
+  // Only show comment section for regular verses (not titles/paragraphs)
+  if (verseKey == null) return const SizedBox.shrink();
+
+  return Obx(() {
+    // React to changes in comments
+    commentsService.version.value;
+
+    final comment = commentsService.getCachedComment(verseKey);
+    final hasComment = comment != null && comment.isNotEmpty;
+    final isAdmin = authService.isAdmin.value;
+
+    // Don't show anything if no comment and not admin
+    if (!hasComment && !isAdmin) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hasComment || isAdmin) const SizedBox(height: 12),
+
+        // Show comment if exists
+        if (hasComment)
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Theme.of(context)
+                  .colorScheme
+                  .secondaryContainer
+                  .withAlpha((0.5 * 255).round()),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: Theme.of(context)
+                    .colorScheme
+                    .outline
+                    .withAlpha((0.3 * 255).round()),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.note_outlined,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    comment,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: accessible ? 15 : 14,
+                          fontStyle: FontStyle.italic,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSecondaryContainer,
+                        ),
+                  ),
+                ),
+                if (isAdmin) ...[
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: () => _showCommentDialog(
+                      context,
+                      verseKey,
+                      commentsService,
+                      verse.reference,
+                      initialComment: comment,
+                    ),
+                    child: Icon(
+                      Icons.edit,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+
+        // Show add button for admin if no comment
+        if (!hasComment && isAdmin)
+          TextButton.icon(
+            onPressed: () => _showCommentDialog(
+              context,
+              verseKey,
+              commentsService,
+              verse.reference,
+            ),
+            icon: const Icon(Icons.add_comment, size: 16),
+            label: Text(
+              'Add comment',
+              style: TextStyle(fontSize: accessible ? 14 : 13),
+            ),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            ),
+          ),
+      ],
+    );
+  });
+}
+
+void _showCommentDialog(BuildContext context, String verseKey,
+    VerseCommentsService commentsService, String verseReference,
+    {String? initialComment}) {
+  final controller = TextEditingController(text: initialComment ?? '');
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Comment for Verse $verseReference'),
+      content: TextField(
+        controller: controller,
+        maxLines: 5,
+        decoration: const InputDecoration(
+          hintText: 'Enter your comment here...',
+          border: OutlineInputBorder(),
+        ),
+        autofocus: true,
+      ),
+      actions: [
+        if (initialComment != null)
+          TextButton(
+            onPressed: () async {
+              // Delete comment
+              final success = await commentsService.saveComment(verseKey, '');
+              if (context.mounted) {
+                Navigator.of(context).pop();
+                if (success) {
+                  Get.snackbar(
+                    'Success',
+                    'Comment deleted',
+                    snackPosition: SnackPosition.BOTTOM,
+                  );
+                } else {
+                  Get.snackbar(
+                    'Error',
+                    'Failed to delete comment',
+                    snackPosition: SnackPosition.BOTTOM,
+                  );
+                }
+              }
+            },
+            child: const Text('Delete'),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () async {
+            final comment = controller.text.trim();
+            final success =
+                await commentsService.saveComment(verseKey, comment);
+
+            if (context.mounted) {
+              Navigator.of(context).pop();
+              if (success) {
+                Get.snackbar(
+                  'Success',
+                  comment.isEmpty ? 'Comment deleted' : 'Comment saved',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              } else {
+                Get.snackbar(
+                  'Error',
+                  'Failed to save comment',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              }
+            }
+          },
+          child: const Text('Save'),
+        ),
+      ],
+    ),
+  );
 }
