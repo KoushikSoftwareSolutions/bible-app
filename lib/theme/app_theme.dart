@@ -20,6 +20,8 @@ class AppTheme {
       headlineLarge:
           TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
       bodyMedium: TextStyle(color: Colors.black87, fontSize: 16),
+      headlineSmall: TextStyle(
+          color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -47,6 +49,8 @@ class AppTheme {
       headlineLarge:
           TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
       bodyMedium: TextStyle(color: Colors.white70, fontSize: 16),
+      headlineSmall: TextStyle(
+          color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(

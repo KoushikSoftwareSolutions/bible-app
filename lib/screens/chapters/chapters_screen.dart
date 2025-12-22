@@ -33,22 +33,18 @@ class ChaptersScreen extends StatelessWidget {
         );
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final shadowDark =
-        isDark ? Colors.black.withOpacity(0.6) : Colors.black.withOpacity(0.08);
-    final shadowLight =
-        isDark ? Colors.white.withOpacity(0.06) : Colors.white.withOpacity(0.9);
+    final shadowDark = isDark
+        ? Colors.black.withAlpha((0.6 * 255).round())
+        : Colors.black.withAlpha((0.08 * 255).round());
+    final shadowLight = isDark
+        ? Colors.white.withAlpha((0.06 * 255).round())
+        : Colors.white.withAlpha((0.9 * 255).round());
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Chapters'),
         centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
-        ],
+        // Settings removed temporarily
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
         bottom: PreferredSize(
@@ -64,7 +60,7 @@ class ChaptersScreen extends StatelessWidget {
                 fillColor: Theme.of(context)
                     .colorScheme
                     .surfaceContainerHighest
-                    .withOpacity(0.5),
+                    .withAlpha((0.5 * 255).round()),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -112,7 +108,7 @@ class ChaptersScreen extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                shadowColor: Colors.black.withOpacity(0.1),
+                shadowColor: Colors.black.withAlpha((0.1 * 255).round()),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => Get.toNamed('/verses/$id'),
@@ -144,7 +140,7 @@ class ChaptersScreen extends StatelessWidget {
                             color: Theme.of(context)
                                 .colorScheme
                                 .primary
-                                .withOpacity(0.12),
+                                .withAlpha((0.12 * 255).round()),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(Icons.format_list_numbered,
@@ -168,7 +164,7 @@ class ChaptersScreen extends StatelessWidget {
                                     color: Theme.of(context)
                                         .colorScheme
                                         .primary
-                                        .withOpacity(0.7),
+                                        .withAlpha((0.7 * 255).round()),
                                   ),
                                   const SizedBox(width: 8),
                                   _VerseCount(
@@ -186,7 +182,7 @@ class ChaptersScreen extends StatelessWidget {
                             color: Theme.of(context)
                                 .colorScheme
                                 .onSurface
-                                .withOpacity(0.6)),
+                                .withAlpha((0.6 * 255).round())),
                       ],
                     ),
                   ),

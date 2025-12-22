@@ -25,7 +25,8 @@ class SettingsScreen extends StatelessWidget {
             Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             DropdownButtonFormField<ThemeMode>(
-              value: theme.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
+              initialValue:
+                  theme.isDarkMode.value ? ThemeMode.dark : ThemeMode.light,
               decoration: const InputDecoration(
                 labelText: 'Theme Mode',
                 border: OutlineInputBorder(),
@@ -44,13 +45,14 @@ class SettingsScreen extends StatelessWidget {
             SwitchListTile(
               title: const Text('High Contrast'),
               value: theme.highContrast.value,
-              onChanged: (_) => theme.highContrast.value = !theme.highContrast.value,
+              onChanged: (_) =>
+                  theme.highContrast.value = !theme.highContrast.value,
             ),
             const SizedBox(height: 12),
             Text('Text Size', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             DropdownButtonFormField<double>(
-              value: theme.textScale.value,
+              initialValue: theme.textScale.value,
               decoration: const InputDecoration(
                 labelText: 'Font Scale',
                 border: OutlineInputBorder(),
@@ -75,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
             Text('Typography', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: theme.fontFamily.value.isEmpty
+              initialValue: theme.fontFamily.value.isEmpty
                   ? null
                   : theme.fontFamily.value,
               decoration: const InputDecoration(

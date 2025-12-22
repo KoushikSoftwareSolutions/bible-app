@@ -4,10 +4,12 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../utils/storage_helper.dart';
 import '../../services/bible_service.dart';
+import '../../services/verse_comments_service.dart';
 import '../../models/verse.dart';
 
 class VersesController extends GetxController {
   final BibleService _service = Get.find<BibleService>();
+  late final VerseCommentsService _commentsService;
 
   final verses = <Verse>[].obs;
   final isLoading = false.obs;
@@ -20,10 +22,12 @@ class VersesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _commentsService = Get.isRegistered<VerseCommentsService>()
+        ? Get.find<VerseCommentsService>()
+        : Get.put(VerseCommentsService());
     _storage = GetStorage();
     chapterId = Get.parameters['chapterId'] ?? Get.arguments as String?;
     if (chapterId != null) {
-
       // load cached verses if present
       if (StorageHelper.isAvailable) {
         final cached = _storage.read('chapter_$chapterId');
@@ -187,6 +191,9 @@ class VersesController extends GetxController {
       // expose to UI
       verses.value = finalVerses;
 
+      // Preload comments for all verses
+      _preloadComments(finalVerses);
+
       // cache parsed if storage is available
       if (StorageHelper.isAvailable) {
         try {
@@ -214,5 +221,62 @@ class VersesController extends GetxController {
       final hay = '${v.reference} ${v.text}'.toLowerCase();
       return hay.contains(q);
     }).toList();
+  }
+
+  /// Preload comments for all verses
+  void _preloadComments(List<Verse> verses) {
+    final verseKeys = verses
+        .where((v) => _isRegularVerse(v.reference))
+        .map((v) => _buildVerseKey(v))
+        .where((key) => key != null)
+        .cast<String>()
+        .toList();
+
+    if (verseKeys.isNotEmpty) {
+      _commentsService.preloadComments(verseKeys);
+    }
+  }
+
+  /// Build verse key for Firestore (format: "bookId.chapterNumber.verseNumber" or "bookId.chapterNumber.styleCode")
+  String? _buildVerseKey(Verse verse) {
+    if (chapterId == null) return null;
+
+    // Extract verse number or style code from reference
+    final ref = verse.reference;
+
+    // Check if it's a numeric verse number
+    if (RegExp(r'^\d+$').hasMatch(ref)) {
+      // chapterId format is usually "bookId.chapterNumber"
+      return '$chapterId.$ref';
+    }
+
+    // Check if it's an intro chapter style code (mt, is, ip, io1, etc.)
+    if (ref == 'mt' || ref == 'is' || ref == 'ip' || ref.startsWith('io')) {
+      // Use the verse ID for intro chapters to ensure uniqueness
+      return '${verse.id}';
+    }
+
+    return null;
+  }
+
+  /// Check if reference is a regular verse number or intro chapter style code
+  bool _isRegularVerse(String reference) {
+    // Include numeric verse numbers
+    if (RegExp(r'^\d+$').hasMatch(reference)) return true;
+
+    // Include intro chapter style codes
+    if (reference == 'mt' ||
+        reference == 'is' ||
+        reference == 'ip' ||
+        reference.startsWith('io')) {
+      return true;
+    }
+
+    return false;
+  }
+
+  /// Get verse key for a specific verse (public for UI use)
+  String? getVerseKey(Verse verse) {
+    return _buildVerseKey(verse);
   }
 }

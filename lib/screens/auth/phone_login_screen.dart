@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import '../books/book_screen.dart';
+import 'package:telugu_bible_app/screens/auth/auth_controller.dart';
 
 class PhoneLoginScreen extends StatelessWidget {
   const PhoneLoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final storage = GetStorage();
+    final controller = Get.find<AuthController>();
+    // storage removed; not used here
     final phoneCtrl = TextEditingController();
 
     InputDecoration deco(String hint) => InputDecoration(
@@ -17,7 +17,7 @@ class PhoneLoginScreen extends StatelessWidget {
           fillColor: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.5),
+              .withAlpha((0.5 * 255).round()),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
@@ -32,43 +32,46 @@ class PhoneLoginScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
+        // Settings removed temporarily
         actions: [
           IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
+            icon: const Icon(Icons.admin_panel_settings),
+            onPressed: () {
+              Get.toNamed('/login/admin');
+            },
           ),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Image.asset('assets/login.png'),
-            const SizedBox(height: 12),
+            // const SizedBox(height: 8),
             TextField(
               controller: phoneCtrl,
               keyboardType: TextInputType.phone,
               decoration: deco('Enter phone number'),
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
-              icon: const Icon(Icons.login),
-              label: const Text('Login with Phone'),
-              onPressed: () {
-                final phone = phoneCtrl.text.trim();
-                if (phone.isEmpty || phone.length < 8) {
-                  Get.snackbar('Invalid', 'Please enter a valid phone number',
-                      snackPosition: SnackPosition.BOTTOM);
-                  return;
-                }
-                storage.write('user_phone', phone);
-                storage.write('is_logged_in', true);
-                Get.offAll(() => const BookScreen());
-              },
-            ),
+            Obx(() => controller.isLoading.value
+                ? const Center(child: CircularProgressIndicator())
+                : FilledButton.icon(
+                    icon: const Icon(Icons.login),
+                    label: const Text('Login with Phone'),
+                    onPressed: () async {
+                      final phone = phoneCtrl.text.trim();
+                      if (phone.isEmpty || phone.length < 10) {
+                        Get.snackbar(
+                            'Invalid', 'Please enter a valid phone number',
+                            snackPosition: SnackPosition.BOTTOM);
+                        return;
+                      }
+                      await controller.handleUserSignIn(phone);
+                    },
+                  )),
           ],
         ),
       ),

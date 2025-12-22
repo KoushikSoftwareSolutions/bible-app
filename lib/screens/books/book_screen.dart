@@ -4,6 +4,7 @@ import 'books_controller.dart';
 import '../../services/bible_service.dart';
 // import '../../controllers/theme_controller.dart';
 import '../../theme/theme_controller.dart';
+import '../../services/auth_service.dart';
 import 'package:get_storage/get_storage.dart';
 
 class BookScreen extends StatelessWidget {
@@ -11,6 +12,7 @@ class BookScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // AuthController not required here; use AuthService directly when needed
     final BooksController controller = Get.isRegistered<BooksController>()
         ? Get.find<BooksController>()
         : Get.put(BooksController());
@@ -36,7 +38,10 @@ class BookScreen extends StatelessWidget {
       return base.copyWith(
         fontStyle: FontStyle.italic,
         fontSize: 14 * scale,
-        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.6 * 255).round()),
       );
     }
 
@@ -45,29 +50,66 @@ class BookScreen extends StatelessWidget {
         title: const Text('Books'),
         centerTitle: true,
         actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Get.toNamed('/settings'),
-          ),
+          // Settings removed temporarily
           Builder(builder: (context) {
             final box = Get.isRegistered<GetStorage>()
                 ? Get.find<GetStorage>()
                 : GetStorage();
             final isAdmin = box.read('is_admin') == true;
             final isLogged = box.read('is_logged_in') == true;
-            if (isLogged && !isAdmin) {
-              return IconButton(
-                tooltip: 'Dev logout',
-                icon: const Icon(Icons.logout),
-                onPressed: () {
-                  box.remove('user_phone');
-                  box.write('is_logged_in', false);
-                  Get.offAllNamed('/auth');
-                },
-              );
+            // Build action buttons depending on state
+            final List<Widget> actions = [];
+            if (isAdmin) {
+              actions.add(IconButton(
+                tooltip: 'Users',
+                icon: const Icon(Icons.group),
+                onPressed: () => Get.toNamed('/users'),
+              ));
+              actions.add(IconButton(
+                tooltip: 'Manage Meanings',
+                icon: const Icon(Icons.manage_search),
+                onPressed: () => Get.toNamed('/meanings/manage'),
+              ));
             }
-            return const SizedBox.shrink();
+            if (isLogged) {
+              actions.add(IconButton(
+                tooltip: 'Logout',
+                icon: const Icon(Icons.logout),
+                onPressed: () async {
+                  try {
+                    final authSvc = Get.isRegistered<AuthService>()
+                        ? Get.find<AuthService>()
+                        : Get.put(AuthService());
+
+                    if (isAdmin) {
+                      await authSvc.signOutAdmin();
+                    } else {
+                      await authSvc.signOutUser();
+                    }
+
+                    // Defensive: clear persistent flags
+                    box.write('is_logged_in', false);
+                    box.write('is_admin', false);
+                    box.remove('phone_number');
+
+                    // Navigate to auth screen
+                    Get.offAllNamed('/login/user');
+
+                    Get.snackbar(
+                      'Logged out',
+                      'You have been logged out',
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
+                  } catch (e) {
+                    Get.snackbar('Error', e.toString(),
+                        snackPosition: SnackPosition.BOTTOM);
+                  }
+                },
+              ));
+            }
+
+            if (actions.isEmpty) return const SizedBox.shrink();
+            return Row(mainAxisSize: MainAxisSize.min, children: actions);
           }),
         ],
         backgroundColor: Theme.of(context).colorScheme.surface,
@@ -85,7 +127,7 @@ class BookScreen extends StatelessWidget {
                 fillColor: Theme.of(context)
                     .colorScheme
                     .surfaceContainerHighest
-                    .withOpacity(0.5),
+                    .withAlpha((0.5 * 255).round()),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -126,11 +168,11 @@ class BookScreen extends StatelessWidget {
               final isDark = Theme.of(ctx).brightness == Brightness.dark;
               final base = scheme.surface;
               final shadowDark = isDark
-                  ? Colors.black.withOpacity(0.6)
-                  : Colors.black.withOpacity(0.08);
+                  ? Colors.black.withAlpha((0.6 * 255).round())
+                  : Colors.black.withAlpha((0.08 * 255).round());
               final shadowLight = isDark
-                  ? Colors.white.withOpacity(0.06)
-                  : Colors.white.withOpacity(0.9);
+                  ? Colors.white.withAlpha((0.06 * 255).round())
+                  : Colors.white.withAlpha((0.9 * 255).round());
               return BoxDecoration(
                 color: base,
                 borderRadius: BorderRadius.circular(16),
@@ -186,7 +228,7 @@ class BookScreen extends StatelessWidget {
                                   color: Theme.of(context)
                                       .colorScheme
                                       .primary
-                                      .withOpacity(0.12),
+                                      .withAlpha((0.12 * 255).round()),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(Icons.menu_book,
@@ -194,36 +236,41 @@ class BookScreen extends StatelessWidget {
                                         Theme.of(context).colorScheme.primary),
                               ),
                               const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: titleBase(
-                                        Theme.of(context).textTheme, scale),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.menu_book,
-                                        size: 14 * scale,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary
-                                            // ignore: deprecated_member_use
-                                            .withOpacity(0.7),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _ChapterCount(
-                                        bookId: id,
-                                        scale: scale,
-                                        textStyle: subtitleBase(
-                                            Theme.of(context).textTheme, scale),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      title,
+                                      style: titleBase(
+                                          Theme.of(context).textTheme, scale),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.menu_book,
+                                          size: 14 * scale,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary
+                                              // ignore: deprecated_member_use
+                                              .withOpacity(0.7),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        _ChapterCount(
+                                          bookId: id,
+                                          scale: scale,
+                                          textStyle: subtitleBase(
+                                              Theme.of(context).textTheme,
+                                              scale),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ]),
                           ),
