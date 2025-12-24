@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'chapters_controller.dart';
-
 import '../../services/bible_service.dart';
 import '../../theme/theme_controller.dart';
+import '../../widgets/responsive_wrapper.dart';
+import '../../widgets/glass_container.dart';
+import '../../widgets/aurora_background.dart';
+import '../../widgets/search_highlight_text.dart';
+import '../../widgets/global_search_results_list.dart';
 
 class ChaptersScreen extends StatelessWidget {
   const ChaptersScreen({super.key});
@@ -18,202 +24,168 @@ class ChaptersScreen extends StatelessWidget {
         ? Get.find<ThemeController>()
         : Get.put(ThemeController());
 
-    TextStyle titleStyle(TextTheme t, double scale) =>
-        (t.titleLarge ?? const TextStyle(fontSize: 20)).copyWith(
-          fontFamily: 'Merriweather',
-          fontSize: 20 * scale,
-          height: 1.05,
-        );
-
-    TextStyle metaStyle(TextTheme t, double scale) =>
-        (t.bodySmall ?? const TextStyle(fontSize: 12)).copyWith(
-          fontStyle: FontStyle.italic,
-          fontSize: 14 * scale,
-          color: Colors.grey[500],
-        );
-
+    final String bookNameArg = Get.arguments != null && Get.arguments['bookName'] != null
+        ? Get.arguments['bookName']
+        : 'Chapters';
+        
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final shadowDark = isDark
-        ? Colors.black.withAlpha((0.6 * 255).round())
-        : Colors.black.withAlpha((0.08 * 255).round());
-    final shadowLight = isDark
-        ? Colors.white.withAlpha((0.06 * 255).round())
-        : Colors.white.withAlpha((0.9 * 255).round());
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Chapters'),
+        title: Text(bookNameArg, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         centerTitle: true,
-        // Settings removed temporarily
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        surfaceTintColor: Theme.of(context).colorScheme.surface,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: TextField(
-              onChanged: (v) => controller.search.value = v,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: 'Search chapters...',
-                filled: true,
-                fillColor: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainerHighest
-                    .withAlpha((0.5 * 255).round()),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              ),
-            ),
-          ),
-        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black87),
+        leading: const BackButton(),
       ),
-      body: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (controller.error.value != null) {
-            return Center(child: Text('Error: ${controller.error.value}'));
-          }
-
-          final items = controller.filteredChapters;
-          if (items.isEmpty) {
-            return const Center(child: Text('No chapters available'));
-          }
-
-          return Obx(() {
-            final scale = themeCtrl.textScale.value;
-            final media = MediaQuery.of(context);
-            final isLandscape = media.orientation == Orientation.landscape;
-            final isWide = media.size.width >= 700;
-
-            Widget buildTile(dynamic item, int index) {
-              final id = item is Map && item['id'] != null
-                  ? item['id'].toString()
-                  : index.toString();
-              final title = item is Map && item['reference'] != null
-                  ? item['reference'].toString()
-                  : 'Chapter ${index + 1}';
-
-              return Card(
-                surfaceTintColor: Theme.of(context).colorScheme.surface,
-                color: Theme.of(context).colorScheme.surface,
-                elevation: 20.0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                shadowColor: Colors.black.withAlpha((0.1 * 255).round()),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => Get.toNamed('/verses/$id'),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                        vertical: 16 * (scale > 1 ? scale : 1),
-                        horizontal: isLandscape || isWide ? 20 : 16),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(
-                                color: shadowDark,
-                                offset: const Offset(2, 2),
-                                blurRadius: 8,
-                                spreadRadius: 0,
-                              ),
-                              BoxShadow(
-                                color: shadowLight,
-                                offset: const Offset(-2, -2),
-                                blurRadius: 8,
-                                spreadRadius: 0,
-                              ),
-                            ],
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withAlpha((0.12 * 255).round()),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(Icons.format_list_numbered,
-                              color: Theme.of(context).colorScheme.primary),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(title,
-                                  style: titleStyle(
-                                      Theme.of(context).textTheme, scale)),
-                              const SizedBox(height: 6),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.menu_book_rounded,
-                                    size: 14 * scale,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withAlpha((0.7 * 255).round()),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _VerseCount(
-                                    chapterId: id,
-                                    scale: scale,
-                                    textStyle: metaStyle(
-                                        Theme.of(context).textTheme, scale),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.chevron_right,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withAlpha((0.6 * 255).round())),
-                      ],
+      body: AuroraBackground(
+        isDark: isDark,
+        child: Column(
+          children: [
+            SizedBox(height: MediaQuery.of(context).padding.top + 60),
+            
+            // Search
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: GlassContainer(
+                    blur: 15,
+                    opacity: 0.15,
+                    borderRadius: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                    child: TextField(
+                      onChanged: (v) => controller.search.value = v,
+                      onSubmitted: (v) {
+                        if (v.trim().isNotEmpty) {
+                          Get.toNamed('/search', arguments: {'query': v});
+                        }
+                      },
+                      textInputAction: TextInputAction.search,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                      decoration: InputDecoration(
+                        hintText: 'Search chapters...',
+                         hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.5),
+                            ),
+                        prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.secondary),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
                     ),
                   ),
                 ),
-              );
-            }
+              ),
+            ).animate().fadeIn().slideY(begin: -0.1),
 
-            if (isWide || isLandscape) {
-              final cross = media.size.width >= 1000 ? 3 : 2;
-              return GridView.builder(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: cross,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 2.8,
-                ),
-                itemCount: items.length,
-                itemBuilder: (context, index) => buildTile(items[index], index),
-              );
-            }
+            const SizedBox(height: 20),
 
-            return ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 0),
-              itemBuilder: (context, index) => buildTile(items[index], index),
-            );
-          });
-        }),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (controller.error.value != null) {
+                  return Center(child: Text('Error: ${controller.error.value}'));
+                }
+
+                final items = controller.filteredChapters;
+                if (items.isEmpty) {
+                   return GlobalSearchResultsList(query: controller.search.value);
+                }
+
+                return GridView.builder(
+                  padding: const EdgeInsets.all(20),
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 150,
+                    childAspectRatio: 0.85,
+                    crossAxisSpacing: 20,
+                    mainAxisSpacing: 20,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final id = item is Map && item['id'] != null
+                        ? item['id'].toString()
+                        : index.toString();
+                    final title = item is Map && item['reference'] != null
+                        ? item['reference'].toString()
+                        : '${index + 1}';
+                    
+                    // Extract just the number if possible for the big display
+                    // Assuming format like "Genesis 1" -> "1"
+                    String displayNum = title;
+                    if (title.contains(' ')) {
+                        displayNum = title.split(' ').last;
+                    }
+
+                    return GestureDetector(
+                      onTap: () => Get.toNamed('/verses/$id'),
+                      child: GlassContainer(
+                        blur: 20,
+                        opacity: 0.2, 
+                        borderRadius: 30, // Soft shapes
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 50,
+                              height: 50,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                                    Theme.of(context).colorScheme.secondary.withOpacity(0.8),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                                    blurRadius: 10,
+                                    spreadRadius: 2,
+                                  )
+                                ]
+                              ),
+                              child: Center(
+                                child: SearchHighlightText(
+                                  displayNum,
+                                  query: controller.search.value,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              "Chapter",
+                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            // _VerseCount removed for performance
+                          ],
+                        ),
+                      ).animate().scale(delay: (30 * index).ms, duration: 400.ms, curve: Curves.easeOutBack),
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -221,12 +193,10 @@ class ChaptersScreen extends StatelessWidget {
 
 class _VerseCount extends StatelessWidget {
   final String chapterId;
-  final double scale;
   final TextStyle textStyle;
 
   const _VerseCount({
     required this.chapterId,
-    required this.scale,
     required this.textStyle,
   });
 
@@ -236,12 +206,8 @@ class _VerseCount extends StatelessWidget {
       future: Get.find<BibleService>().getVerseCount(chapterId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Text('...', style: textStyle);
+           return SizedBox(width: 6, height: 6, child: CircularProgressIndicator(strokeWidth: 1, color: textStyle.color));
         }
-        if (snapshot.hasError) {
-          return Text('—', style: textStyle);
-        }
-
         final count = snapshot.data ?? 0;
         return Text('$count verses', style: textStyle);
       },

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../services/auth_service.dart';
 import '../../services/word_meanings_service.dart';
+import '../../widgets/responsive_wrapper.dart';
+import '../../widgets/premium_card.dart';
 
 class MeaningViewScreen extends StatefulWidget {
   final String word;
@@ -73,7 +76,7 @@ class _MeaningViewScreenState extends State<MeaningViewScreen> {
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
-        ),
+        ).animate().fadeIn(delay: 400.ms),
         const SizedBox(height: 8),
         GridView.builder(
           shrinkWrap: true,
@@ -141,7 +144,7 @@ class _MeaningViewScreenState extends State<MeaningViewScreen> {
                   ),
                 ),
               ),
-            );
+            ).animate().fadeIn(delay: (500 + index * 50).ms).scale();
           },
         ),
       ],
@@ -168,150 +171,130 @@ class _MeaningViewScreenState extends State<MeaningViewScreen> {
                 });
               },
             ),
-          // Settings removed temporarily
         ],
       ),
-      body: LayoutBuilder(builder: (context, constraints) {
-        final isLandscape = constraints.maxWidth > constraints.maxHeight;
-        final hPad = isLandscape ? 24.0 : 16.0;
-        final vPad = isLandscape ? 20.0 : 16.0;
+      body: SafeArea(
+        child: ResponsiveWrapper(
+          child: LayoutBuilder(builder: (context, constraints) {
+            final isLandscape = constraints.maxWidth > constraints.maxHeight;
+            final hPad = isLandscape ? 24.0 : 16.0;
+            final vPad = isLandscape ? 20.0 : 16.0;
 
-        BoxDecoration neumoCard(BuildContext ctx) {
-          final scheme = Theme.of(ctx).colorScheme;
-          final isDark = Theme.of(ctx).brightness == Brightness.dark;
-          final base = scheme.surface;
-          final shadowDark = isDark
-              ? Colors.black.withAlpha((0.6 * 255).round())
-              : Colors.black.withAlpha((0.08 * 255).round());
-          final shadowLight = isDark
-              ? Colors.white.withAlpha((0.06 * 255).round())
-              : Colors.white.withAlpha((0.9 * 255).round());
-          return BoxDecoration(
-            color: base,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                  color: shadowDark,
-                  offset: const Offset(2, 2),
-                  blurRadius: 8,
-                  spreadRadius: 0),
-              BoxShadow(
-                  color: shadowLight,
-                  offset: const Offset(-2, -2),
-                  blurRadius: 8,
-                  spreadRadius: 0),
-            ],
-          );
-        }
+            if (_loading) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
 
-        if (_loading) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
-        }
-
-        if (_error != null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: 64,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _error!,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: _loadMeaning,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
-                ),
-              ],
-            ),
-          );
-        }
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Meaning for "${widget.word}"',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+            if (_error != null) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: Theme.of(context).colorScheme.error,
                     ),
-              ),
-              const SizedBox(height: 16),
-              if (_meaning != null && _meaning!.isNotEmpty) ...[
-                Container(
-                  decoration: neumoCard(context),
-                  padding: EdgeInsets.all(isLandscape ? 20 : 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Definition',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                    const SizedBox(height: 16),
+                    Text(
+                      _error!,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _loadMeaning,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Meaning for "${widget.word}"',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ).animate().fadeIn().slideY(begin: 0.1),
+                  const SizedBox(height: 16),
+                  if (_meaning != null && _meaning!.isNotEmpty) ...[
+                    PremiumCard(
+                      padding: EdgeInsets.all(isLandscape ? 20 : 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Definition',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: Theme.of(context).colorScheme.primary,
                                 ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _meaning!,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _meaning!,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ],
-                  ),
-                ),
-              ] else ...[
-                Container(
-                  decoration: neumoCard(context),
-                  padding: EdgeInsets.all(isLandscape ? 20 : 16),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 48,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'No meaning available',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                    ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1),
+                  ] else ...[
+                    PremiumCard(
+                      padding: EdgeInsets.all(isLandscape ? 20 : 16),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            size: 48,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No meaning available',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
                                       .onSurfaceVariant,
                                 ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'The meaning for "${widget.word}" has not been added yet.',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'The meaning for "${widget.word}" has not been added yet.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              _buildImageGrid(),
-            ],
-          ),
-        );
-      }),
+                    ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1),
+                  ],
+                  _buildImageGrid(),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
     );
   }
 }

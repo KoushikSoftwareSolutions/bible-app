@@ -14,6 +14,7 @@ import 'screens/auth/auth_screen.dart';
 import 'screens/auth/admin_screen.dart';
 import 'screens/meanings/meaning_view_screen.dart';
 import 'screens/meanings/meaning_edit_screen.dart';
+import 'screens/search/global_search_screen.dart';
 import 'screens/users/users_screen.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/meanings/manage_meanings_screen.dart';
@@ -62,6 +63,7 @@ class MyApp extends StatelessWidget {
       theme: themeController.lightTheme,
       darkTheme: themeController.darkTheme,
       themeMode: themeController.theme,
+
       initialRoute: '/splash',
       getPages: [
         GetPage(
@@ -120,6 +122,10 @@ class MyApp extends StatelessWidget {
           name: '/users',
           page: () => const UsersScreen(),
           binding: AuthBinding(),
+        ),
+        GetPage(
+          name: '/search',
+          page: () => const GlobalSearchScreen(),
         ),
       ],
     );

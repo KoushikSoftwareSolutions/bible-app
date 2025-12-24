@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../services/auth_service.dart';
 import 'package:flutter/foundation.dart';
 import '../../services/word_meanings_service.dart';
 import '../../theme/theme_controller.dart';
+import '../../widgets/responsive_wrapper.dart';
+import '../../widgets/premium_card.dart';
 
 class ManageMeaningsScreen extends StatefulWidget {
   const ManageMeaningsScreen({super.key});
@@ -113,45 +116,6 @@ class _ManageMeaningsScreenState extends State<ManageMeaningsScreen> {
         ? Get.find<ThemeController>()
         : Get.put(ThemeController());
 
-    TextStyle titleBase(TextTheme tt, double scale) {
-      final base = tt.titleMedium ?? const TextStyle(fontSize: 16);
-      return base.copyWith(fontWeight: FontWeight.w600, fontSize: 16 * scale);
-    }
-
-    TextStyle subtitleBase(TextTheme tt, double scale) {
-      final base = tt.bodySmall ?? const TextStyle(fontSize: 14);
-      return base.copyWith(
-        fontStyle: FontStyle.italic,
-        fontSize: 14 * scale,
-        color: Theme.of(context)
-            .colorScheme
-            .onSurface
-            .withAlpha((0.6 * 255).round()),
-      );
-    }
-
-    BoxDecoration neumoCard(BuildContext ctx) {
-      final scheme = Theme.of(ctx).colorScheme;
-      final isDark = Theme.of(ctx).brightness == Brightness.dark;
-      final base = scheme.surface;
-      final shadowDark = isDark
-          ? Colors.black.withAlpha((0.6 * 255).round())
-          : Colors.black.withAlpha((0.08 * 255).round());
-      final shadowLight = isDark
-          ? Colors.white.withAlpha((0.06 * 255).round())
-          : Colors.white.withAlpha((0.9 * 255).round());
-      return BoxDecoration(
-        color: base,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-              color: shadowDark, offset: const Offset(2, 2), blurRadius: 8),
-          BoxShadow(
-              color: shadowLight, offset: const Offset(-2, -2), blurRadius: 8),
-        ],
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Manage Meanings'),
@@ -177,80 +141,94 @@ class _ManageMeaningsScreenState extends State<ManageMeaningsScreen> {
           }
 
           final docs = snapshot.data?.docs ?? [];
-          if (docs.isEmpty)
+          if (docs.isEmpty) {
             return const Center(child: Text('No meanings found'));
+          }
 
-          final media = MediaQuery.of(context);
-          final isLandscape = media.orientation == Orientation.landscape;
           final scale = themeCtrl.textScale.value;
-          final hPad = isLandscape ? 24.0 : 16.0;
-          final vPad = isLandscape ? 16.0 : 12.0;
 
-          return ListView.separated(
-            padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-            separatorBuilder: (_, __) => SizedBox(height: vPad),
-            itemCount: docs.length,
-            itemBuilder: (context, index) {
-              final doc = docs[index];
-              final data = doc.data() as Map<String, dynamic>?;
-              final word = data?['word']?.toString() ?? '';
-              final meaning = data?['meaning']?.toString() ?? '';
+          return SafeArea(
+            child: ResponsiveWrapper(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemCount: docs.length,
+                itemBuilder: (context, index) {
+                  final doc = docs[index];
+                  final data = doc.data() as Map<String, dynamic>?;
+                  final word = data?['word']?.toString() ?? '';
+                  final meaning = data?['meaning']?.toString() ?? '';
 
-              return Container(
-                decoration: neumoCard(context),
-                padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withAlpha((0.12 * 255).round()),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(Icons.menu_book,
-                          color: Theme.of(context).colorScheme.primary),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(word,
-                              style: titleBase(
-                                  Theme.of(context).textTheme, scale)),
-                          const SizedBox(height: 6),
-                          Text(
-                            meaning.length > 120
-                                ? '${meaning.substring(0, 120)}…'
-                                : meaning,
-                            style: subtitleBase(
-                                Theme.of(context).textTheme, scale),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                  return PremiumCard(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    child: Row(
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit),
-                          onPressed: () => Get.toNamed('/meanings/edit',
-                              arguments: {'word': word}),
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withAlpha((0.12 * 255).round()),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(Icons.menu_book,
+                              color: Theme.of(context).colorScheme.primary),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete),
-                          onPressed: () => _deleteWord(doc),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(word,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium!
+                                      .copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16 * scale,
+                                      )),
+                              const SizedBox(height: 6),
+                              Text(
+                                meaning.length > 120
+                                    ? '${meaning.substring(0, 120)}…'
+                                    : meaning,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium!
+                                    .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withOpacity(0.6),
+                                      fontSize: 14 * scale,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit),
+                              onPressed: () => Get.toNamed('/meanings/edit',
+                                  arguments: {'word': word}),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () => _deleteWord(doc),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              );
-            },
+                  ).animate().fadeIn(delay: (30 * index).ms).slideY(begin: 0.1);
+                },
+              ),
+            ),
           );
         },
       ),

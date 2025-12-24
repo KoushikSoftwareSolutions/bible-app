@@ -46,6 +46,10 @@ class ThemeController extends GetxController {
     _saveThemeToBox(isDarkMode.value);
   }
 
+  void updateTextScale(double scale) {
+    textScale.value = scale;
+  }
+
   ThemeData get lightTheme => AppTheme.lightTheme;
   ThemeData get darkTheme => AppTheme.darkTheme;
 }

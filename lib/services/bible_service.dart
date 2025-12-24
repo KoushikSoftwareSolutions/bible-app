@@ -120,4 +120,19 @@ class BibleService {
     CacheHelper.write(cacheKey, response.data, ttl: const Duration(hours: 2));
     return response.data;
   }
+  // search verses
+  Future<dynamic> search(String query, {int offset = 0, int limit = 20}) async {
+    final cacheKey = 'search_${query}_${offset}_$limit';
+    final cached = CacheHelper.read(cacheKey);
+    if (cached != null) return cached;
+
+    final response = await _dio.get('/search', queryParameters: {
+      'query': query,
+      'offset': offset,
+      'limit': limit,
+    });
+    
+    CacheHelper.write(cacheKey, response.data, ttl: const Duration(minutes: 30));
+    return response.data;
+  }
 }

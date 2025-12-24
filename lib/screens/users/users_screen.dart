@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'users_controller.dart';
 import '../../theme/theme_controller.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'package:csv/csv.dart';
+import '../../widgets/responsive_wrapper.dart';
+import '../../widgets/premium_card.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -18,11 +21,6 @@ class UsersScreen extends StatelessWidget {
     final ThemeController themeCtrl = Get.isRegistered<ThemeController>()
         ? Get.find<ThemeController>()
         : Get.put(ThemeController());
-
-    TextStyle titleBase(TextTheme tt, double scale) {
-      final base = tt.titleMedium ?? const TextStyle(fontSize: 16);
-      return base.copyWith(fontWeight: FontWeight.w600, fontSize: 16 * scale);
-    }
 
     return Scaffold(
       appBar: AppBar(
@@ -99,108 +97,94 @@ class UsersScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Obx(() {
-        if (controller.error.value != null) {
-          return Center(child: Text('Error: ${controller.error.value}'));
-        }
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
+      body: SafeArea(
+        child: ResponsiveWrapper(
+          child: Obx(() {
+            if (controller.error.value != null) {
+              return Center(child: Text('Error: ${controller.error.value}'));
+            }
+            if (controller.isLoading.value) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-        final items = controller.users;
-        if (items.isEmpty) {
-          return const Center(child: Text('No users found'));
-        }
+            final items = controller.users;
+            if (items.isEmpty) {
+              return const Center(child: Text('No users found'));
+            }
 
-        final media = MediaQuery.of(context);
-        final isLandscape = media.orientation == Orientation.landscape;
-        final scale = themeCtrl.textScale.value;
-        final hPad = isLandscape ? 24.0 : 16.0;
-        final vPad = isLandscape ? 16.0 : 12.0;
+            final media = MediaQuery.of(context);
+            final scale = themeCtrl.textScale.value;
+            final isWide = media.size.width > 700;
 
-        BoxDecoration neumoCard(BuildContext ctx) {
-          final scheme = Theme.of(ctx).colorScheme;
-          final isDark = Theme.of(ctx).brightness == Brightness.dark;
-          final base = scheme.surface;
-          final shadowDark = isDark
-              ? Colors.black.withAlpha((0.6 * 255).round())
-              : Colors.black.withAlpha((0.08 * 255).round());
-          final shadowLight = isDark
-              ? Colors.white.withAlpha((0.06 * 255).round())
-              : Colors.white.withAlpha((0.9 * 255).round());
-          return BoxDecoration(
-            color: base,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                  color: shadowDark, offset: const Offset(2, 2), blurRadius: 8),
-              BoxShadow(
-                  color: shadowLight,
-                  offset: const Offset(-2, -2),
-                  blurRadius: 8),
-            ],
-          );
-        }
+            return ListView.separated(
+              padding: const EdgeInsets.all(16),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final u = items[index];
+                final phone = u['phoneNumber'] ?? u['phone'] ?? 'Unknown';
+                final created = u['createdAt'] is DateTime
+                    ? (u['createdAt'] as DateTime).toLocal()
+                    : null;
+                final last = u['lastLogin'] is DateTime
+                    ? (u['lastLogin'] as DateTime).toLocal()
+                    : null;
 
-        return ListView.separated(
-          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-          separatorBuilder: (_, __) => SizedBox(height: vPad),
-          itemCount: items.length,
-          itemBuilder: (context, index) {
-            final u = items[index];
-            final phone = u['phoneNumber'] ?? u['phone'] ?? 'Unknown';
-            final created = u['createdAt'] is DateTime
-                ? (u['createdAt'] as DateTime).toLocal()
-                : null;
-            final last = u['lastLogin'] is DateTime
-                ? (u['lastLogin'] as DateTime).toLocal()
-                : null;
-
-            return Container(
-              decoration: neumoCard(context),
-              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withAlpha((0.12 * 255).round()),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(Icons.person,
-                        color: Theme.of(context).colorScheme.primary),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(phone,
-                            style:
-                                titleBase(Theme.of(context).textTheme, scale)),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Created: ${created != null ? created.toString() : '-'}',
-                          style: Theme.of(context).textTheme.bodySmall,
+                return PremiumCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withAlpha((0.12 * 255).round()),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Last login: ${last != null ? last.toString() : '-'}',
-                          style: Theme.of(context).textTheme.bodySmall,
+                        child: Icon(Icons.person,
+                            color: Theme.of(context).colorScheme.primary),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              phone,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium!
+                                  .copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16 * scale,
+                                  ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Created: ${created != null ? created.toString().split('.')[0] : '-'}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Last login: ${last != null ? last.toString().split('.')[0] : '-'}',
+                              style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ).animate().fadeIn(delay: (30 * index).ms).slideY(begin: 0.1);
+              },
             );
-          },
-        );
-      }),
+          }),
+        ),
+      ),
     );
   }
 }

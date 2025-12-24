@@ -8,6 +8,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../services/auth_service.dart';
 import '../../services/word_meanings_service.dart';
+import '../../widgets/responsive_wrapper.dart';
+import '../../widgets/premium_card.dart';
 
 class MeaningEditScreen extends StatefulWidget {
   final String? verseId;
@@ -298,247 +300,221 @@ class _MeaningEditScreenState extends State<MeaningEditScreen> {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Theme.of(context).colorScheme.surface,
-        // Settings removed temporarily
       ),
-      body: LayoutBuilder(builder: (context, constraints) {
-        final isLandscape = constraints.maxWidth > constraints.maxHeight;
-        final hPad = isLandscape ? 24.0 : 16.0;
-        final vPad = isLandscape ? 20.0 : 16.0;
-        BoxDecoration neumoCard(BuildContext ctx) {
-          final scheme = Theme.of(ctx).colorScheme;
-          final isDark = Theme.of(ctx).brightness == Brightness.dark;
-          final base = scheme.surface;
-          final shadowDark = isDark
-              ? Colors.black.withAlpha((0.6 * 255).round())
-              : Colors.black.withAlpha((0.08 * 255).round());
-          final shadowLight = isDark
-              ? Colors.white.withAlpha((0.06 * 255).round())
-              : Colors.white.withAlpha((0.9 * 255).round());
-          return BoxDecoration(
-            color: base,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                  color: shadowDark,
-                  offset: const Offset(2, 2),
-                  blurRadius: 8,
-                  spreadRadius: 0),
-              BoxShadow(
-                  color: shadowLight,
-                  offset: const Offset(-2, -2),
-                  blurRadius: 8,
-                  spreadRadius: 0),
-            ],
-          );
-        }
+      body: SafeArea(
+        child: ResponsiveWrapper(
+          child: LayoutBuilder(builder: (context, constraints) {
+            final isLandscape = constraints.maxWidth > constraints.maxHeight;
+            final hPad = isLandscape ? 24.0 : 16.0;
+            final vPad = isLandscape ? 20.0 : 16.0;
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Edit meaning for "${widget.word}"',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 12),
-              Container(
-                decoration: neumoCard(context),
-                padding: EdgeInsets.all(isLandscape ? 16 : 12),
-                child: TextField(
-                  controller: _ctrl,
-                  minLines: isLandscape ? 4 : 3,
-                  maxLines: isLandscape ? 8 : 5,
-                  expands: false,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: 'Write meaning (2-3 lines)...',
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text('Images', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Container(
-                decoration: neumoCard(context),
-                padding: EdgeInsets.all(isLandscape ? 12 : 10),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    // Existing images from Firestore
-                    for (var i = 0; i < _existingImageUrls.length; i++)
-                      Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              _existingImageUrls[i],
-                              width: 110,
-                              height: 110,
-                              fit: BoxFit.cover,
-                              loadingBuilder:
-                                  (context, child, loadingProgress) {
-                                if (loadingProgress == null) return child;
-                                return Container(
-                                  width: 110,
-                                  height: 110,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceContainerHighest,
-                                  child: const Center(
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                );
-                              },
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  width: 110,
-                                  height: 110,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .errorContainer,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.error_outline,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onErrorContainer,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        'Failed',
-                                        style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onErrorContainer,
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          Positioned(
-                            right: 4,
-                            top: 4,
-                            child: _deletingUrls.contains(_existingImageUrls[i])
-                                ? Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: BoxDecoration(
-                                      color: Colors.black54,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    padding: const EdgeInsets.all(4),
-                                    child: const Center(
-                                      child: SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : GestureDetector(
-                                    onTap: () async {
-                                      await _removeExistingImageAt(i);
-                                    },
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.black54,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      padding: const EdgeInsets.all(2),
-                                      child: const Icon(Icons.close,
-                                          color: Colors.white, size: 16),
-                                    ),
-                                  ),
-                          )
-                        ],
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                   Text('Edit meaning for "${widget.word}"',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  PremiumCard(
+                    padding: EdgeInsets.all(isLandscape ? 16 : 12),
+                    child: TextField(
+                      controller: _ctrl,
+                      minLines: isLandscape ? 4 : 3,
+                      maxLines: isLandscape ? 8 : 5,
+                      expands: false,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        hintText: 'Write meaning (2-3 lines)...',
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       ),
-                    // Pending uploads (images picked & uploading)
-                    for (var i = 0; i < _pendingUploads.length; i++)
-                      Builder(builder: (context) {
-                        final pu = _pendingUploads[i];
-                        return Stack(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.memory(pu.bytes,
-                                  width: 110, height: 110, fit: BoxFit.cover),
-                            ),
-                            Positioned(
-                              right: 4,
-                              top: 4,
-                              child: (pu.progress > 0 && pu.progress < 1)
-                                  ? Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(
-                                        color: Colors.black54,
-                                        borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text('Images', style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  PremiumCard(
+                    padding: EdgeInsets.all(isLandscape ? 12 : 10),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        // Existing images from Firestore
+                        for (var i = 0; i < _existingImageUrls.length; i++)
+                          Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.network(
+                                  _existingImageUrls[i],
+                                  width: 110,
+                                  height: 110,
+                                  fit: BoxFit.cover,
+                                  loadingBuilder:
+                                      (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return Container(
+                                      width: 110,
+                                      height: 110,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .surfaceContainerHighest,
+                                      child: const Center(
+                                        child: CircularProgressIndicator(),
                                       ),
-                                      padding: const EdgeInsets.all(6),
-                                      child: Stack(
-                                        alignment: Alignment.center,
+                                    );
+                                  },
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      width: 110,
+                                      height: 110,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .errorContainer,
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          CircularProgressIndicator(
-                                            value: pu.progress,
-                                            strokeWidth: 2,
-                                            color: Colors.white,
+                                          Icon(
+                                            Icons.error_outline,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onErrorContainer,
                                           ),
+                                          const SizedBox(height: 4),
                                           Text(
-                                            '${(pu.progress * 100).toStringAsFixed(0)}%',
-                                            style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10),
+                                            'Failed',
+                                            style: TextStyle(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onErrorContainer,
+                                              fontSize: 10,
+                                            ),
                                           ),
                                         ],
                                       ),
-                                    )
-                                  : GestureDetector(
-                                      onTap: () => setState(() {
-                                        final removed =
-                                            _pendingUploads.removeAt(i);
-                                        if (!removed.completer.isCompleted) {
-                                          removed.completer
-                                              .completeError('cancelled');
-                                        }
-                                      }),
-                                      child: Container(
+                                    );
+                                  },
+                                ),
+                              ),
+                              Positioned(
+                                right: 4,
+                                top: 4,
+                                child: _deletingUrls.contains(_existingImageUrls[i])
+                                    ? Container(
+                                        width: 28,
+                                        height: 28,
                                         decoration: BoxDecoration(
                                           color: Colors.black54,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(14),
                                         ),
-                                        padding: const EdgeInsets.all(2),
-                                        child: const Icon(Icons.close,
-                                            color: Colors.white, size: 16),
+                                        padding: const EdgeInsets.all(4),
+                                        child: const Center(
+                                          child: SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : GestureDetector(
+                                        onTap: () async {
+                                          await _removeExistingImageAt(i);
+                                        },
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.black54,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          padding: const EdgeInsets.all(2),
+                                          child: const Icon(Icons.close,
+                                              color: Colors.white, size: 16),
+                                        ),
                                       ),
-                                    ),
-                            )
-                          ],
-                        );
-                      }),
-                    ElevatedButton.icon(
-                      onPressed: _pickImage,
-                      icon: const Icon(Icons.photo),
-                      label: const Text('Add images'),
+                              )
+                            ],
+                          ),
+                        // Pending uploads (images picked & uploading)
+                        for (var i = 0; i < _pendingUploads.length; i++)
+                          Builder(builder: (context) {
+                            final pu = _pendingUploads[i];
+                            return Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.memory(pu.bytes,
+                                      width: 110, height: 110, fit: BoxFit.cover),
+                                ),
+                                Positioned(
+                                  right: 4,
+                                  top: 4,
+                                  child: (pu.progress > 0 && pu.progress < 1)
+                                      ? Container(
+                                          width: 36,
+                                          height: 36,
+                                          decoration: BoxDecoration(
+                                            color: Colors.black54,
+                                            borderRadius: BorderRadius.circular(18),
+                                          ),
+                                          padding: const EdgeInsets.all(6),
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              CircularProgressIndicator(
+                                                value: pu.progress,
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                              Text(
+                                                '${(pu.progress * 100).toStringAsFixed(0)}%',
+                                                style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 10),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                      : GestureDetector(
+                                          onTap: () => setState(() {
+                                            final removed =
+                                                _pendingUploads.removeAt(i);
+                                            if (!removed.completer.isCompleted) {
+                                              removed.completer
+                                                  .completeError('cancelled');
+                                            }
+                                          }),
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.black54,
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            padding: const EdgeInsets.all(2),
+                                            child: const Icon(Icons.close,
+                                                color: Colors.white, size: 16),
+                                          ),
+                                        ),
+                                )
+                              ],
+                            );
+                          }),
+                        ElevatedButton.icon(
+                          onPressed: _pickImage,
+                          icon: const Icon(Icons.photo),
+                          label: const Text('Add images'),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              )
-            ],
-          ),
-        );
-      }),
+                  )
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
